@@ -162,7 +162,7 @@ textarea{min-height:80px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
   padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tabs button{border:0;background:transparent;padding:7px 4px 6px;border-radius:12px;font-weight:600;font-size:.74rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
 .tabs .ico{width:22px;height:22px}
 .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
@@ -213,6 +213,21 @@ textarea{min-height:80px}
     </div>
   </section>
 
+  <section class="view" id="v-inv" hidden>
+    <form class="card" id="iAdd" novalidate>
+      <div class="row">
+        <label><span>Am investit (<span class="curName">lei</span>)</span><input id="iAmount" inputmode="decimal" autocomplete="off" placeholder="ex. 500"></label>
+        <label>Data<input id="iDate" type="date"></label>
+      </div>
+      <label>Unde (ex. XTB)<input id="iNote" autocomplete="off" maxlength="80"></label>
+      <p class="msg" id="iMsg" hidden></p>
+      <button class="primary" type="submit">Adaugă investiția</button>
+    </form>
+    <div><h2>Cât am investit</h2><div class="card cats" id="inv"></div></div>
+    <div><h2>Unde am investit</h2><div class="card cats" id="invBy"></div></div>
+    <div><h2>Tot ce am investit</h2><div class="card" id="invList"></div></div>
+  </section>
+
   <section class="view" id="v-month" hidden>
     <div class="switch">
       <button class="nav" data-step="-1" aria-label="Luna trecută">‹</button>
@@ -224,7 +239,6 @@ textarea{min-height:80px}
       <p class="hint" id="vsPrev"></p>
     </div>
     <div><h2>Pe categorii</h2><div class="card cats" id="cats"></div></div>
-    <div><h2>Investiții</h2><div class="card cats" id="inv"></div></div>
     <div><h2>Pe săptămâni</h2><div class="card weeks" id="weeks"></div></div>
     <div>
       <h2>Tot ce am notat</h2>
@@ -312,6 +326,7 @@ textarea{min-height:80px}
 
 <nav class="tabs"><div>
   <button data-tab="home" aria-pressed="true"><span data-ico="home"></span>Acasă</button>
+  <button data-tab="inv" aria-pressed="false"><span data-ico="chart"></span>Investiții</button>
   <button data-tab="month" aria-pressed="false"><span data-ico="pie"></span>Luna</button>
   <button data-tab="year" aria-pressed="false"><span data-ico="bars"></span>Anul</button>
   <button data-tab="set" aria-pressed="false"><span data-ico="sliders"></span>Setări</button>
@@ -507,9 +522,6 @@ function renderMonth(){
   catBars($('cats'),s.by,s.o,true,'Încă nicio cheltuială în luna asta.');
 
   const wk=$('weeks'); wk.replaceChildren();
-  const ib=$('inv'); ib.replaceChildren();
-  for(const [n,a] of [['Luna asta',s.v],['În '+ym.y,invested(S.items.filter(e=>e.d.startsWith(ym.y+'-')))],['În total',invested(S.items)]]){ const r=el('div','cat-top'); r.append(el('span','name',n),el('span','val',lei(a))); ib.append(r); }
-  ib.append(el('small',null,'Ce pui la investit notezi la „Am dat bani”, categoria „'+cat('inv').n+'”. Se scade din ce îți rămâne, dar nu se numără la cheltuieli.'));
   const end=new Date(ym.y,ym.m+1,0), curW=iso(weekStart(now)), WK=[];
   for(let m=weekStart(new Date(ym.y,ym.m,1)); m<=end; m=new Date(m.getFullYear(),m.getMonth(),m.getDate()+7)) WK.push([m,sums(weekItems(m))]);
   const mx=Math.max(...WK.map(x=>x[1].o),1);
@@ -580,14 +592,24 @@ function renderPicker(){ if(!S.cats.some(c=>c.id===selCat)) selCat=S.cats[0].id;
     b.append(tile(c.i,color(c.id)),el('span',null,c.n)); b.onclick=()=>{ selCat=c.id; renderPicker(); }; p.append(b); } }
 function fillCats(sel){ const v=sel.value; sel.replaceChildren(); for(const c of S.cats) sel.append(new Option(c.n,c.id)); if(S.cats.some(c=>c.id===v)) sel.value=v; }
 
+function renderInv(){
+  const all=S.items.filter(e=>e.k==='out'&&e.c==='inv').sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id), pm=pre(ym.y,ym.m), by={};
+  const rows=(box,list)=>{ box.replaceChildren(); for(const [n,a] of list){ const r=el('div','cat-top'); r.append(el('span','name',n),el('span','val',lei(a))); box.append(r); } };
+  rows($('inv'),[['În '+new Date(ym.y,ym.m,1).toLocaleDateString('ro-RO',{month:'long'}),invested(all.filter(e=>e.d.startsWith(pm)))],['În '+ym.y,invested(all.filter(e=>e.d.startsWith(ym.y+'-')))],['În total',invested(all)]]);
+  $('inv').append(el('small',null,'Se scade din ce îți rămâne, dar nu se numără la cheltuieli.'));
+  for(const e of all){ const n=e.n||'Fără nume'; by[n]=(by[n]||0)+e.a; }
+  rows($('invBy'),Object.entries(by).sort((a,b)=>b[1]-a[1])); if(!all.length) $('invBy').append(emptyBox('Încă nimic.'));
+  listInto($('invList'),all,'Încă nicio investiție notată. Scrie suma mai sus.');
+  if(!$('iDate').value) $('iDate').value=iso(now);
+}
 function render(){
   applyUi(); for(const n of document.querySelectorAll('.curName')) n.textContent=CUR[S.ui.cur];
   const name=new Date(ym.y,ym.m,1).toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
   for(const n of document.querySelectorAll('.monthName')) n.textContent=name;
   renderPicker();
-  ({home:renderHome,month:renderMonth,year:renderYear,set:renderSet})[tab]();
+  ({home:renderHome,inv:renderInv,month:renderMonth,year:renderYear,set:renderSet})[tab]();
 }
-function show(t){ tab=t; for(const v of ['home','month','year','set']) $('v-'+v).hidden=v!==t;
+function show(t){ tab=t; for(const v of ['home','inv','month','year','set']) $('v-'+v).hidden=v!==t;
   for(const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-pressed',b.dataset.tab===t); render(); window.scrollTo(0,0); }
 function setKind(k){ kind=k; $('kOut').setAttribute('aria-pressed',k==='out'); $('kIn').setAttribute('aria-pressed',k==='in');
   $('catWrap').hidden=k==='in'; $('noteLabel').textContent=k==='in'?'De unde (ex. salariu)':'Ce anume (opțional)'; }
@@ -600,6 +622,13 @@ for(const b of document.querySelectorAll('[data-step]')) b.onclick=()=>{ const d
 for(const b of document.querySelectorAll('[data-ystep]')) b.onclick=()=>{ yy+=+b.dataset.ystep; render(); };
 $('kOut').onclick=()=>setKind('out'); $('kIn').onclick=()=>setKind('in'); $('cancelEdit').onclick=()=>{ stopEdit(); render(); };
 $('filter').onchange=render;
+$('iAdd').addEventListener('submit',ev=>{
+  ev.preventDefault(); const msg=$('iMsg'); msg.hidden=true;
+  const a=parseLei($('iAmount').value), d=$('iDate').value;
+  if(a===null){ msg.textContent='Scrie suma doar cu cifre, de exemplu 500.'; msg.hidden=false; $('iAmount').focus(); return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ msg.textContent='Alege data.'; msg.hidden=false; return; }
+  S.items.push({id:Date.now(),k:'out',a,d,c:'inv',n:$('iNote').value.trim()}); save(); $('iAmount').value=''; toast('Adăugat'); render();
+});
 $('add').addEventListener('submit',ev=>{
   ev.preventDefault(); const msg=$('msg'); msg.hidden=true;
   const a=parseLei($('amount').value), d=$('date').value;
@@ -630,7 +659,7 @@ const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standal
 const GUIDE=[
   {i:'wallet',t:'Bine ai venit',p:['Aici notezi ce bani îți intră și pe ce îi dai. Aplicația îți arată pe loc cât ți-a rămas luna asta și pe ce s-au dus cei mai mulți bani.','Durează un minut să vezi cum merge.']},
   {id:'install',i:'share',t:'Pune aplicația pe telefon',ol:['Deschide pagina asta în Safari.','Apasă butonul Partajare din bara de jos (pătratul cu săgeata în sus).','Derulează și alege „Adaugă la ecranul principal”, apoi „Adaugă”.','Închide Safari și deschide aplicația din iconița „Buget” de pe ecran.'],n:'Fă asta înainte să începi să notezi: aplicația de pe ecranul principal își ține datele separat de Safari. După instalare merge și fără internet.'},
-  {i:'cart',t:'Notează banii',ol:['Alege „Am dat bani” sau „Am primit bani”.','Scrie suma și atinge categoria.','Apasă „Adaugă”.'],n:'Salariul îl treci la „Am primit bani”. Ce pui la investit treci la categoria „Investiții”: se ține separat de cheltuieli. Poți nota zilnic sau o dată pe săptămână, schimbând data. Cu creionul modifici un rând, cu coșul îl ștergi.'},
+  {i:'cart',t:'Notează banii',ol:['Alege „Am dat bani” sau „Am primit bani”.','Scrie suma și atinge categoria.','Apasă „Adaugă”.'],n:'Salariul îl treci la „Am primit bani”. Ce pui la investit (de exemplu la XTB) notezi jos, la „Investiții”: se ține separat de cheltuieli. Poți nota zilnic sau o dată pe săptămână, schimbând data. Cu creionul modifici un rând, cu coșul îl ștergi.'},
   {i:'pie',t:'Vezi pe ce se duc',p:['„Luna” îți arată cheltuielile pe categorii și pe săptămâni (Săpt. 49, 50 ...), cu cât ai făcut și cât ți-a rămas în fiecare.','„Anul” îți arată toate lunile una lângă alta și cât cheltuiești în medie.','Cu săgețile de sus te muți la altă lună sau la alt an.']},
   {i:'sliders',t:'Fă-o a ta',p:['În „Setări” alegi tema, culoarea aplicației, moneda (lei, euro) și dacă primești banii lunar sau săptămânal.','Tot acolo redenumești, ștergi sau adaugi categorii și le alegi iconița și culoarea (atinge iconița).','Pune o limită pe lună la o categorie și vezi când te apropii de ea.','Treci cheltuielile fixe (chirie, rate, abonamente) ca să le bifezi dintr-o atingere și scrie cât vrei să pui deoparte pe lună.']},
   {i:'shield',t:'Păstrează-ți datele',p:['Tot ce notezi rămâne doar pe telefonul tău. Nu se trimite nicăieri.','Din când în când intră în „Setări” → „Copie de siguranță” → „Copiază datele” și lipește textul într-un loc sigur (de exemplu într-o notiță). Dacă schimbi telefonul, îl lipești înapoi și ai totul.'],n:'Ghidul ăsta îl găsești oricând în „Setări”.'}
