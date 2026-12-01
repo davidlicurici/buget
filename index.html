@@ -224,6 +224,7 @@ textarea{min-height:80px}
       <p class="hint" id="vsPrev"></p>
     </div>
     <div><h2>Pe categorii</h2><div class="card cats" id="cats"></div></div>
+    <div><h2>Investiții</h2><div class="card cats" id="inv"></div></div>
     <div><h2>Pe săptămâni</h2><div class="card weeks" id="weeks"></div></div>
     <div>
       <h2>Tot ce am notat</h2>
@@ -346,6 +347,7 @@ const ICONS={
   tv:['M3 6h18v11H3z','M8 21h8','M12 17v4'],
   bus:['M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2z','M4 11h16',C(8,19,1.4),C(16,19,1.4)],
   key:[C(8,15,4),'M11 12l9-9','M16 7l3 3'],
+  chart:['M4 20h16','M5 15l4-4 3 3 7-8','M15 6h4v4'],
   tag:['M4 4h7l9 9-7 7-9-9z',C(8,8,.6)],
   paw:[C(7,10,1.5),C(12,7,1.5),C(17,10,1.5),'M8 17a4 4 0 0 1 8 0c0 2-2 2.5-4 2.5S8 19 8 17z'],
   child:[C(12,6,2.5),'M7 21v-6a5 5 0 0 1 10 0v6'],
@@ -356,7 +358,7 @@ const ICONS={
   share:['M12 15V3','M8 7l4-4 4 4','M7 11H5v9h14v-9h-2'], shield:['M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z','M9 12l2 2 4-4'],
   pencil:['M4 20l1-4L16 5l3 3L8 19z'], trash:['M5 7h14','M9 7V4h6v3','M7 7l1 13h8l1-13'], check:['M5 12l5 5 9-10'], note:['M6 3h9l4 4v14H6z','M9 12h7','M9 16h7']
 };
-const CAT_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp','gym','book','plane','coffee','game','tv','music','heart','bus','key','paw','child','tag','dots'];
+const CAT_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp','gym','book','plane','coffee','game','tv','music','heart','bus','key','chart','paw','child','tag','dots'];
 const DEF_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp','game'];
 function ico(name){ const s=svg('svg',{viewBox:'0 0 24 24',class:'ico','aria-hidden':'true'}); for(const d of ICONS[name]||ICONS.tag) s.append(svg('path',{d})); return s; }
 function tile(name,c,sm){ const t=el('span','tile'+(sm?' sm':'')); t.style.setProperty('--c',c); t.append(ico(name)); return t; }
@@ -368,12 +370,13 @@ function ui0(){ return {theme:'auto',accent:'teal',cur:'lei',pay:'month',g:1}; }
 let S={items:[],cats:[],fixed:[],goal:0,ui:ui0()}, storageOk=true, kind='out', editing=null, tab='home', selCat='c1', iconEdit=null;
 let ym={y:now.getFullYear(),m:now.getMonth()}, yy=now.getFullYear();
 
-function fresh(){ return {items:[],fixed:[],goal:0,ui:ui0(),cats:DEF.map((n,i)=>({id:'c'+(i+1),n,l:0,i:DEF_ICONS[i]})).concat([{id:'other',n:'Altele',l:0,i:'dots'}])}; }
+function fresh(){ return {items:[],fixed:[],goal:0,ui:ui0(),cats:DEF.map((n,i)=>({id:'c'+(i+1),n,l:0,i:DEF_ICONS[i]})).concat([{id:'inv',n:'Investiții',l:0,i:'chart'},{id:'other',n:'Altele',l:0,i:'dots'}])}; }
 function okItem(e){ return e && (e.k==='in'||e.k==='out') && Number.isInteger(e.a) && e.a>0 && /^\d{4}-\d{2}-\d{2}$/.test(e.d); }
 function clean(v){
   if(!v||!Array.isArray(v.items)||!Array.isArray(v.cats)) return null;
   const cats=v.cats.filter(c=>c&&typeof c.id==='string'&&typeof c.n==='string').map(c=>({id:c.id,n:c.n.slice(0,30),l:Number.isInteger(c.l)&&c.l>0?c.l:0,i:CAT_ICONS.includes(c.i)?c.i:(c.id==='other'?'dots':DEF_ICONS[+c.id.slice(1)-1]||'tag'),col:COLORS.includes(c.col)?c.col:undefined}));
   if(!cats.some(c=>c.id==='other')) cats.push({id:'other',n:'Altele',l:0,i:'dots'});
+  if(!cats.some(c=>c.id==='inv')) cats.splice(cats.length-1,0,{id:'inv',n:'Investiții',l:0,i:'chart'});
   const ids=new Set(cats.map(c=>c.id));
   const items=v.items.filter(okItem).map(e=>({id:Number(e.id)||Date.now(),k:e.k,a:e.a,d:e.d,c:e.k==='out'?(ids.has(e.c)?e.c:'other'):'',n:String(e.n||'').slice(0,80),fx:e.fx?String(e.fx):undefined}));
   const fixed=(Array.isArray(v.fixed)?v.fixed:[]).filter(f=>f&&typeof f.n==='string'&&Number.isInteger(f.a)&&f.a>0).map(f=>({id:String(f.id),n:f.n.slice(0,30),a:f.a,c:ids.has(f.c)?f.c:'other'}));
@@ -413,7 +416,8 @@ function shortDay(d){ return d.toLocaleDateString('ro-RO',{day:'numeric',month:'
 function applyUi(){ const r=document.documentElement, t=S.ui.theme, dark=t==='dark'||(t==='auto'&&mqDark.matches);
   if(t==='auto') r.removeAttribute('data-theme'); else r.dataset.theme=t;
   r.style.setProperty('--accent',ACC[S.ui.accent][dark?1:0]); r.style.setProperty('--on-accent',dark?'#0b1513':'#ffffff'); return dark; }
-function sums(list){ let i=0,o=0; const by={}; for(const e of list){ if(e.k==='in') i+=e.a; else { o+=e.a; by[e.c]=(by[e.c]||0)+e.a; } } return {i,o,by}; }
+function invested(list){ return list.reduce((t,e)=>t+(e.k==='out'&&e.c==='inv'?e.a:0),0); }
+function sums(list){ let i=0,o=0,v=0; const by={}; for(const e of list){ if(e.k==='in') i+=e.a; else if(e.c==='inv') v+=e.a; else { o+=e.a; by[e.c]=(by[e.c]||0)+e.a; } } return {i,o,by,v}; }   // v: invested, kept apart from spending
 
 function twoTap(btn,icon,run){ btn.onclick=()=>{ if(btn.classList.contains('sure')) run(); else { btn.classList.add('sure'); btn.replaceChildren('Sigur?'); setTimeout(()=>{ btn.classList.remove('sure'); btn.replaceChildren(ico(icon)); },3000); } }; }
 function entryRow(e){
@@ -458,7 +462,7 @@ function catBars(box,by,total,useLimit,emptyText){
 
 function renderHome(){
   const list=monthItems(ym.y,ym.m), isNow=ym.y===now.getFullYear()&&ym.m===now.getMonth(), wk=S.ui.pay==='week'&&isNow, mon=weekStart(now);
-  const s=wk?sums(weekItems(mon)):sums(list), left=s.i-s.o, per=wk?'săptămâna asta':'luna asta';
+  const s=wk?sums(weekItems(mon)):sums(list), left=s.i-s.o-s.v, per=wk?'săptămâna asta':'luna asta';
   $('leftLabel').textContent=wk?'Rămas săpt. '+weekNo(mon)+' ('+shortDay(mon)+' - '+shortDay(weekEnd(mon))+')':'Rămas luna asta';
   $('tIn').textContent=lei(s.i); $('tOut').textContent=lei(s.o);
   $('tLeft').textContent=lei(left);
@@ -495,7 +499,7 @@ function renderMonth(){
   const t2=svg('text',{x:21,y:26.5,'text-anchor':'middle','font-size':2.8,class:'sub'}); t2.textContent=CUR[S.ui.cur]+' cheltuiți';
   g.append(t1,t2);
   const side=el('div'); side.style.cssText='flex:1;min-width:0';
-  side.append(el('div','in','Am făcut: '+lei(s.i)), el('div','out','Am cheltuit: '+lei(s.o)), el('div',null,'Rămas: '+lei(s.i-s.o)));
+  side.append(el('div','in','Am făcut: '+lei(s.i)), el('div','out','Am cheltuit: '+lei(s.o)), el('div',null,'Rămas: '+lei(s.i-s.o-s.v))); if(s.v) side.append(el('div','hint','Am investit: '+lei(s.v)));
   if(parts.length) side.append(el('div','hint','Cel mai mult: '+cat(parts[0][0]).n));
   box.append(g,side);
   const pm=ym.m?{y:ym.y,m:ym.m-1}:{y:ym.y-1,m:11}, po=sums(monthItems(pm.y,pm.m)).o, vp=$('vsPrev');
@@ -503,28 +507,31 @@ function renderMonth(){
   catBars($('cats'),s.by,s.o,true,'Încă nicio cheltuială în luna asta.');
 
   const wk=$('weeks'); wk.replaceChildren();
+  const ib=$('inv'); ib.replaceChildren();
+  for(const [n,a] of [['Luna asta',s.v],['În '+ym.y,invested(S.items.filter(e=>e.d.startsWith(ym.y+'-')))],['În total',invested(S.items)]]){ const r=el('div','cat-top'); r.append(el('span','name',n),el('span','val',lei(a))); ib.append(r); }
+  ib.append(el('small',null,'Ce pui la investit notezi la „Am dat bani”, categoria „'+cat('inv').n+'”. Se scade din ce îți rămâne, dar nu se numără la cheltuieli.'));
   const end=new Date(ym.y,ym.m+1,0), curW=iso(weekStart(now)), WK=[];
   for(let m=weekStart(new Date(ym.y,ym.m,1)); m<=end; m=new Date(m.getFullYear(),m.getMonth(),m.getDate()+7)) WK.push([m,sums(weekItems(m))]);
   const mx=Math.max(...WK.map(x=>x[1].o),1);
   for(const [m,x] of WK){   // whole Monday-Sunday weeks, so a weekly pay matches its own week even across a month edge
     const r=el('div','cat'), t=el('div','cat-top'), nm=el('span','name'), tr=el('div','track'), f=el('i'), over=x.i>0&&x.o>x.i;
     nm.append(el('span',null,'Săpt. '+weekNo(m)+(iso(m)===curW?' (acum)':'')));
-    t.append(nm,el('span','val',x.i?'Rămas '+lei(x.i-x.o,0):lei(x.o,0)));
+    t.append(nm,el('span','val',x.i?'Rămas '+lei(x.i-x.o-x.v,0):lei(x.o,0)));
     f.style.width=Math.min(100,x.i?x.o/x.i*100:x.o/mx*100)+'%'; f.style.background=over?'var(--out)':'var(--accent)'; tr.append(f);
     r.append(t,tr,el('small',over?'out':null,shortDay(m)+' - '+shortDay(weekEnd(m))+' · făcut '+lei(x.i,0)+' · cheltuit '+lei(x.o,0))); wk.append(r);
   }
   const fsel=$('filter'), cur=fsel.value||'all'; fsel.replaceChildren(new Option('Tot','all'),new Option('Doar ce am primit','in'));
-  for(const c of S.cats) if(s.by[c.id]) fsel.append(new Option(c.n,c.id));
+  for(const c of S.cats) if(s.by[c.id]||(c.id==='inv'&&s.v)) fsel.append(new Option(c.n,c.id));
   fsel.value=[...fsel.options].some(o=>o.value===cur)?cur:'all';
   const f=fsel.value; listInto($('all'),list.filter(e=>f==='all'||(f==='in'?e.k==='in':e.c===f)),'Nimic notat în luna asta.');
 }
 
 function renderYear(){
   $('yearName').textContent=yy;
-  const M=[]; let ti=0,to=0; const by={};
-  for(let m=0;m<12;m++){ const s=sums(monthItems(yy,m)); M.push(s); ti+=s.i; to+=s.o; for(const k in s.by) by[k]=(by[k]||0)+s.by[k]; }
+  const M=[]; let ti=0,to=0,tv=0; const by={};
+  for(let m=0;m<12;m++){ const s=sums(monthItems(yy,m)); M.push(s); ti+=s.i; to+=s.o; tv+=s.v; for(const k in s.by) by[k]=(by[k]||0)+s.by[k]; }
   const used=M.filter(s=>s.o>0).length, T=$('yTotals'); T.replaceChildren();
-  for(const [label,val,cls,big] of [['Rămas tot anul',lei(ti-to),ti-to<0?'out':'',1],['Am făcut',lei(ti),'in'],['Am cheltuit',lei(to),'out'],['Cheltuiesc în medie pe lună',used?lei(Math.round(to/used)):'-',''],['Luni cu cheltuieli notate',String(used),'']]){
+  for(const [label,val,cls,big] of [['Rămas tot anul',lei(ti-to-tv),ti-to-tv<0?'out':'',1],['Am făcut',lei(ti),'in'],['Am cheltuit',lei(to),'out'],['Am investit în '+yy,lei(tv),''],['Investit în total',lei(invested(S.items)),''],['Cheltuiesc în medie pe lună',used?lei(Math.round(to/used)):'-',''],['Luni cu cheltuieli notate',String(used),'']]){
     const c=el('div','card total'+(big?' big':'')); c.append(el('span',null,label),el('b',cls,val)); T.append(c);
   }
   const W=360,H=170,L=34,B=18,top=8, mx=Math.max(...M.map(s=>Math.max(s.i,s.o)),100), ph=H-B-top, bw=(W-L)/12;
@@ -536,7 +543,7 @@ function renderYear(){
   $('yChart').replaceChildren(g);
   const tb=$('yTable'); tb.replaceChildren(); const hd=el('thead'), hr=el('tr'); for(const h of ['Luna','Făcut','Cheltuit','Rămas']) hr.append(el('th',null,h)); hd.append(hr);
   const body=el('tbody');
-  M.forEach((s,m)=>{ if(!s.i&&!s.o) return; const r=el('tr'); r.append(el('td',null,new Date(yy,m,1).toLocaleDateString('ro-RO',{month:'long'})),el('td',null,lei(s.i,0)),el('td',null,lei(s.o,0)),el('td',s.i-s.o<0?'out':'',lei(s.i-s.o,0))); body.append(r); });
+  M.forEach((s,m)=>{ if(!s.i&&!s.o&&!s.v) return; const r=el('tr'); r.append(el('td',null,new Date(yy,m,1).toLocaleDateString('ro-RO',{month:'long'})),el('td',null,lei(s.i,0)),el('td',null,lei(s.o,0)),el('td',s.i-s.o-s.v<0?'out':'',lei(s.i-s.o-s.v,0))); body.append(r); });
   if(!body.children.length){ const r=el('tr'), td=el('td','empty','Nimic notat în '+yy+'.'); td.colSpan=4; td.style.textTransform='none'; r.append(td); body.append(r); }
   tb.append(hd,body);
   catBars($('yCats'),by,to,false,'Nicio cheltuială notată în '+yy+'.');
@@ -556,7 +563,7 @@ function renderSet(){
     n.onchange=()=>{ const v=n.value.trim(); if(v) c.n=v; save(); render(); };
     const l=el('input'); l.value=plain(c.l); l.inputMode='decimal'; l.placeholder='limită'; l.setAttribute('aria-label','Limita pe lună pentru '+c.n);
     l.onchange=()=>{ c.l=l.value.trim()?(parseLei(l.value)||c.l):0; save(); render(); };
-    const d=el('button','iconbtn'); d.type='button'; d.append(ico('trash')); d.setAttribute('aria-label','Șterge categoria '+c.n); if(c.id==='other'){ d.style.visibility='hidden'; d.disabled=true; }
+    const d=el('button','iconbtn'); d.type='button'; d.append(ico('trash')); d.setAttribute('aria-label','Șterge categoria '+c.n); if(c.id==='other'||c.id==='inv'){ d.style.visibility='hidden'; d.disabled=true; }
     twoTap(d,'trash',()=>{ for(const e of S.items) if(e.c===c.id) e.c='other'; for(const f of S.fixed) if(f.c===c.id) f.c='other'; S.cats=S.cats.filter(x=>x.id!==c.id); if(selCat===c.id) selCat='other'; save(); render(); });
     r.append(ib,n,l,d); box.append(r);
     if(iconEdit===c.id){ const g=el('div','icongrid'); for(const k of CAT_ICONS){ const b=el('button','tile'); b.type='button'; b.style.setProperty('--c',color(c.id)); b.append(ico(k)); b.setAttribute('aria-pressed',k===c.i); b.setAttribute('aria-label','Iconița '+k); b.onclick=()=>{ c.i=k; save(); render(); }; g.append(b); } box.append(g);
@@ -623,7 +630,7 @@ const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standal
 const GUIDE=[
   {i:'wallet',t:'Bine ai venit',p:['Aici notezi ce bani îți intră și pe ce îi dai. Aplicația îți arată pe loc cât ți-a rămas luna asta și pe ce s-au dus cei mai mulți bani.','Durează un minut să vezi cum merge.']},
   {id:'install',i:'share',t:'Pune aplicația pe telefon',ol:['Deschide pagina asta în Safari.','Apasă butonul Partajare din bara de jos (pătratul cu săgeata în sus).','Derulează și alege „Adaugă la ecranul principal”, apoi „Adaugă”.','Închide Safari și deschide aplicația din iconița „Buget” de pe ecran.'],n:'Fă asta înainte să începi să notezi: aplicația de pe ecranul principal își ține datele separat de Safari. După instalare merge și fără internet.'},
-  {i:'cart',t:'Notează banii',ol:['Alege „Am dat bani” sau „Am primit bani”.','Scrie suma și atinge categoria.','Apasă „Adaugă”.'],n:'Salariul îl treci la „Am primit bani”. Poți nota zilnic sau o dată pe săptămână, schimbând data. Cu creionul modifici un rând, cu coșul îl ștergi.'},
+  {i:'cart',t:'Notează banii',ol:['Alege „Am dat bani” sau „Am primit bani”.','Scrie suma și atinge categoria.','Apasă „Adaugă”.'],n:'Salariul îl treci la „Am primit bani”. Ce pui la investit treci la categoria „Investiții”: se ține separat de cheltuieli. Poți nota zilnic sau o dată pe săptămână, schimbând data. Cu creionul modifici un rând, cu coșul îl ștergi.'},
   {i:'pie',t:'Vezi pe ce se duc',p:['„Luna” îți arată cheltuielile pe categorii și pe săptămâni (Săpt. 49, 50 ...), cu cât ai făcut și cât ți-a rămas în fiecare.','„Anul” îți arată toate lunile una lângă alta și cât cheltuiești în medie.','Cu săgețile de sus te muți la altă lună sau la alt an.']},
   {i:'sliders',t:'Fă-o a ta',p:['În „Setări” alegi tema, culoarea aplicației, moneda (lei, euro) și dacă primești banii lunar sau săptămânal.','Tot acolo redenumești, ștergi sau adaugi categorii și le alegi iconița și culoarea (atinge iconița).','Pune o limită pe lună la o categorie și vezi când te apropii de ea.','Treci cheltuielile fixe (chirie, rate, abonamente) ca să le bifezi dintr-o atingere și scrie cât vrei să pui deoparte pe lună.']},
   {i:'shield',t:'Păstrează-ți datele',p:['Tot ce notezi rămâne doar pe telefonul tău. Nu se trimite nicăieri.','Din când în când intră în „Setări” → „Copie de siguranță” → „Copiază datele” și lipește textul într-un loc sigur (de exemplu într-o notiță). Dacă schimbi telefonul, îl lipești înapoi și ai totul.'],n:'Ghidul ăsta îl găsești oricând în „Setări”.'}
