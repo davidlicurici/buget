@@ -652,7 +652,8 @@ let toastT; function toast(t){ const n=$('toast'); n.textContent=t; n.hidden=fal
 let seen=false; try{ seen=!!localStorage.getItem(SEEN); }catch(e){}
 load(); if(mqDark.addEventListener) mqDark.addEventListener('change',()=>render()); $('date').value=iso(now); setKind('out'); render();
 if(!seen) showGuide(0);
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator) { if(navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());   // a new version took over: show it now
+  navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 </script>
 </body>
