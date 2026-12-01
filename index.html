@@ -56,8 +56,8 @@ button.tile{border:0;padding:0}
 .stat div{display:contents}
 .stat b{grid-column:1/-1;font-size:1.1rem}
 .stat{padding:12px 10px}
-.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.pick{border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:var(--muted)}
+.picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pick{border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:var(--muted)}
 .pick span{font-size:.68rem;line-height:1.15;text-align:center;overflow-wrap:anywhere;max-width:100%}
 .pick[aria-checked="true"]{border-color:var(--c);background:var(--track);background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--fg)}
 .day{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted);text-transform:capitalize;padding:12px 0 6px}
@@ -102,7 +102,10 @@ form{display:flex;flex-direction:column;gap:12px}
 .kind button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:1rem;color:var(--fg);width:100%;min-width:0}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+/* iOS Safari sizes a native date field by its own content and lets it spill out of the column */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:46px;box-sizing:border-box}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 .primary{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:13px;font-weight:600;font-size:1rem}
 .ghost{border:1px solid var(--line);background:transparent;border-radius:10px;padding:10px 14px;font-weight:600}
 .msg{font-size:.9rem;color:var(--out)}
