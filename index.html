@@ -40,6 +40,35 @@ p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.tile{--c:var(--accent);width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--track);background:color-mix(in srgb,var(--c) 17%,transparent);color:var(--c)}
+.tile.sm{width:30px;height:30px;border-radius:9px}
+.tile.sm .ico{width:16px;height:16px}
+button.tile{border:0;padding:0}
+.hero{background:var(--accent);color:var(--on-accent);border:0;border-radius:16px;padding:18px;display:flex;align-items:center;gap:16px;grid-column:1/-1}
+.hero .txt{flex:1;min-width:0}
+.hero span{display:block;font-size:.85rem;opacity:.85}
+.hero b{font:700 2rem/1.15 var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;display:block}
+.hero p{font-size:.88rem;opacity:.92;margin-top:6px}
+.hero svg.ring{width:74px;height:74px;flex:none}
+.hero .ring text{fill:var(--on-accent);font:700 9px var(--display)}
+.stat{display:flex;align-items:center;gap:10px}
+.stat div{min-width:0}
+.stat b{font-size:1.05rem}
+.stat{padding:12px 10px}
+.picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pick{border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:var(--muted)}
+.pick span{font-size:.68rem;line-height:1.15;text-align:center;overflow-wrap:anywhere;max-width:100%}
+.pick[aria-checked="true"]{border-color:var(--c);background:var(--track);background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--fg)}
+.day{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted);text-transform:capitalize;padding:12px 0 6px}
+.day:first-child{padding-top:0}
+.iconbtn{width:34px;height:34px;border:1px solid var(--line);background:transparent;border-radius:9px;display:grid;place-items:center;color:var(--muted);padding:0;font-size:.72rem;font-weight:600}
+.iconbtn .ico{width:16px;height:16px}
+.iconbtn.sure{width:auto;padding:0 8px;border-color:var(--out);color:var(--out)}
+.emptybox{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted);padding:10px 0}
+.icongrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:8px 0 12px}
+.icongrid button{justify-self:center}
+.icongrid button[aria-pressed="true"]{outline:2px solid var(--c);outline-offset:2px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .switch strong{font:700 1.15rem var(--display);text-transform:capitalize}
@@ -62,7 +91,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 .ghost{border:1px solid var(--line);background:transparent;border-radius:10px;padding:10px 14px;font-weight:600}
 .msg{font-size:.9rem;color:var(--out)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:.92rem}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px 6px 6px;font-size:.92rem;display:flex;align-items:center;gap:8px}
 .chip.done{color:var(--muted);border-style:dashed}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
@@ -73,7 +102,7 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 .what div{overflow-wrap:anywhere}
 .what small{color:var(--muted)}
 .amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.acts{display:flex;flex-direction:column;gap:4px}
+.acts{display:flex;gap:6px}
 .mini{border:1px solid var(--line);background:transparent;border-radius:8px;padding:4px 9px;font-size:.8rem;color:var(--muted)}
 .mini.sure{border-color:var(--out);color:var(--out)}
 .empty{color:var(--muted)}
@@ -102,7 +131,7 @@ table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:t
 th,td{padding:7px 6px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left;text-transform:capitalize}
 thead th{border-top:0;font-weight:500;color:var(--muted);font-size:.8rem}
-.set-row{display:grid;grid-template-columns:auto 1fr 6.2rem auto;gap:8px;align-items:center;padding:6px 0}
+.set-row{display:grid;grid-template-columns:auto 1fr 5.4rem auto;gap:8px;align-items:center;padding:6px 0}
 .set-row input{padding:8px 10px}
 .add-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
 .fix-row{display:grid;grid-template-columns:1fr 6.2rem;gap:8px}
@@ -111,7 +140,8 @@ textarea{min-height:80px}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
   padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tabs button{border:0;background:transparent;padding:11px 4px;border-radius:10px;font-weight:600;color:var(--muted)}
+.tabs button{border:0;background:transparent;padding:7px 4px 6px;border-radius:12px;font-weight:600;font-size:.74rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs .ico{width:22px;height:22px}
 .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 </style></head>
 <body>
@@ -126,9 +156,9 @@ textarea{min-height:80px}
       <button class="nav" data-step="1" aria-label="Luna următoare">›</button>
     </div>
     <div class="totals">
-      <div class="card total big"><span>Rămas luna asta</span><b id="tLeft"></b><p class="hint" id="perDay"></p></div>
-      <div class="card total"><span>Am făcut</span><b id="tIn" class="in"></b></div>
-      <div class="card total"><span>Am cheltuit</span><b id="tOut" class="out"></b></div>
+      <div class="hero"><div class="txt"><span>Rămas luna asta</span><b id="tLeft"></b><p id="perDay"></p></div><div id="ring"></div></div>
+      <div class="card total stat"><span class="tile" style="--c:var(--in)" data-ico="up"></span><div><span>Am făcut</span><b id="tIn" class="in"></b></div></div>
+      <div class="card total stat"><span class="tile" style="--c:var(--out)" data-ico="down"></span><div><span>Am cheltuit</span><b id="tOut" class="out"></b></div></div>
     </div>
     <form class="card" id="add" novalidate>
       <div class="kind">
@@ -139,7 +169,7 @@ textarea{min-height:80px}
         <label>Suma (lei)<input id="amount" inputmode="decimal" autocomplete="off" placeholder="ex. 85,50"></label>
         <label>Data<input id="date" type="date"></label>
       </div>
-      <label id="catWrap">Pe ce<select id="cat"></select></label>
+      <div id="catWrap"><label style="margin-bottom:6px">Pe ce</label><div class="picker" id="catPick" role="radiogroup" aria-label="Categoria"></div></div>
       <label><span id="noteLabel">Ce anume (opțional)</span><input id="note" autocomplete="off" maxlength="80"></label>
       <p class="msg" id="msg" hidden></p>
       <button class="primary" type="submit" id="submit">Adaugă</button>
@@ -235,27 +265,61 @@ textarea{min-height:80px}
 </main>
 
 <nav class="tabs"><div>
-  <button data-tab="home" aria-pressed="true">Acasă</button>
-  <button data-tab="month" aria-pressed="false">Luna</button>
-  <button data-tab="year" aria-pressed="false">Anul</button>
-  <button data-tab="set" aria-pressed="false">Setări</button>
+  <button data-tab="home" aria-pressed="true"><span data-ico="home"></span>Acasă</button>
+  <button data-tab="month" aria-pressed="false"><span data-ico="pie"></span>Luna</button>
+  <button data-tab="year" aria-pressed="false"><span data-ico="bars"></span>Anul</button>
+  <button data-tab="set" aria-pressed="false"><span data-ico="sliders"></span>Setări</button>
 </div></nav>
 
 <script>
 // Category colours: mid-luminance hues that stay readable on both the light and the dark surface.
 const COLORS=['#2a9d8f','#e07a3f','#5b7fd1','#c9539a','#8a9a2b','#d14f4f','#3f9fc9','#a56cd6','#c79a1e','#4fae5f','#d4688a','#6f7fb8','#b0703c','#7d8c88'];
 const DEF=['Mâncare (magazin)','Restaurante / Comenzi','Chirie / Rată','Utilități','Transport / Benzină','Telefon / Internet','Abonamente','Haine','Sănătate','Distracție / Ieșiri','Țigări / Alcool','Cadouri','Casă'];
+const C=(x,y,r)=>'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0';
+const ICONS={
+  cart:['M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6',C(9.5,19,1.3),C(16.5,19,1.3)],
+  food:['M6 3v6a2 2 0 0 0 4 0V3','M8 3v18','M17 21V3c-2.2 1.5-3 4-3 8h3'],
+  home:['M4 11l8-7 8 7','M6 10v9h12v-9','M10 19v-5h4v5'],
+  bolt:['M13 3L5 14h6l-1 7 8-11h-6z'],
+  car:['M5 16l1.4-5.2A2 2 0 0 1 8.3 9.3h7.4a2 2 0 0 1 1.9 1.5L19 16','M4 16h16v3H4z',C(7.5,19,1.4),C(16.5,19,1.4)],
+  phone:['M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z','M11 18h2'],
+  repeat:['M4 12a8 8 0 0 1 14-5.3L20 9','M20 4v5h-5','M20 12a8 8 0 0 1-14 5.3L4 15','M4 20v-5h5'],
+  shirt:['M8 4L3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z'],
+  health:['M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z'],
+  star:['M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z'],
+  glass:['M7 3h10l-1 6a4 4 0 0 1-8 0z','M12 13v7','M8 20h8'],
+  gift:['M4 9h16v4H4z','M6 13v8h12v-8','M12 9v12','M12 9c-2 0-4-1-4-3s3-2 4 3c1-5 4-5 4-3s-2 3-4 3'],
+  lamp:['M9 3h6l3 8H6z','M12 11v9','M8 20h8'],
+  dots:[C(6,12,1.2),C(12,12,1.2),C(18,12,1.2)],
+  gym:['M4 9v6','M7 7v10','M17 7v10','M20 9v6','M7 12h10'],
+  book:['M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z','M5 17a3 3 0 0 1 3-3h11'],
+  plane:['M3 13l18-8-6 16-3-7z'],
+  coffee:['M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z','M17 10h2a2 2 0 0 1 0 4h-2','M8 3v2','M12 3v2'],
+  game:['M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.5 1.5L15 14H9l-1.5 1.5A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4z'],
+  tag:['M4 4h7l9 9-7 7-9-9z',C(8,8,.6)],
+  paw:[C(7,10,1.5),C(12,7,1.5),C(17,10,1.5),'M8 17a4 4 0 0 1 8 0c0 2-2 2.5-4 2.5S8 19 8 17z'],
+  child:[C(12,6,2.5),'M7 21v-6a5 5 0 0 1 10 0v6'],
+  wallet:['M4 7a2 2 0 0 1 2-2h11v4','M4 7v10a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z',C(16,14,.6)],
+  up:['M12 19V5','M6 11l6-6 6 6'], down:['M12 5v14','M6 13l6 6 6-6'],
+  pie:['M12 3v9h9a9 9 0 1 1-9-9z','M15 3.5A9 9 0 0 1 20.5 9H15z'], bars:['M5 20V10','M12 20V4','M19 20v-7'],
+  sliders:['M4 7h10','M18 7h2','M4 17h2','M10 17h10',C(16,7,2),C(8,17,2)],
+  pencil:['M4 20l1-4L16 5l3 3L8 19z'], trash:['M5 7h14','M9 7V4h6v3','M7 7l1 13h8l1-13'], check:['M5 12l5 5 9-10'], note:['M6 3h9l4 4v14H6z','M9 12h7','M9 16h7']
+};
+const CAT_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp','gym','book','plane','coffee','game','paw','child','tag','dots'];
+const DEF_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp'];
+function ico(name){ const s=svg('svg',{viewBox:'0 0 24 24',class:'ico','aria-hidden':'true'}); for(const d of ICONS[name]||ICONS.tag) s.append(svg('path',{d})); return s; }
+function tile(name,c,sm){ const t=el('span','tile'+(sm?' sm':'')); t.style.setProperty('--c',c); t.append(ico(name)); return t; }
 const KEY='buget-marian-v2', OLD='buget-marian-v1', $=id=>document.getElementById(id);
 const now=new Date();
-let S={items:[],cats:[],fixed:[],goal:0}, storageOk=true, kind='out', editing=null, tab='home';
+let S={items:[],cats:[],fixed:[],goal:0}, storageOk=true, kind='out', editing=null, tab='home', selCat='c1', iconEdit=null;
 let ym={y:now.getFullYear(),m:now.getMonth()}, yy=now.getFullYear();
 
-function fresh(){ return {items:[],fixed:[],goal:0,cats:DEF.map((n,i)=>({id:'c'+(i+1),n,l:0})).concat([{id:'other',n:'Altele',l:0}])}; }
+function fresh(){ return {items:[],fixed:[],goal:0,cats:DEF.map((n,i)=>({id:'c'+(i+1),n,l:0,i:DEF_ICONS[i]})).concat([{id:'other',n:'Altele',l:0,i:'dots'}])}; }
 function okItem(e){ return e && (e.k==='in'||e.k==='out') && Number.isInteger(e.a) && e.a>0 && /^\d{4}-\d{2}-\d{2}$/.test(e.d); }
 function clean(v){
   if(!v||!Array.isArray(v.items)||!Array.isArray(v.cats)) return null;
-  const cats=v.cats.filter(c=>c&&typeof c.id==='string'&&typeof c.n==='string').map(c=>({id:c.id,n:c.n.slice(0,30),l:Number.isInteger(c.l)&&c.l>0?c.l:0}));
-  if(!cats.some(c=>c.id==='other')) cats.push({id:'other',n:'Altele',l:0});
+  const cats=v.cats.filter(c=>c&&typeof c.id==='string'&&typeof c.n==='string').map(c=>({id:c.id,n:c.n.slice(0,30),l:Number.isInteger(c.l)&&c.l>0?c.l:0,i:CAT_ICONS.includes(c.i)?c.i:(c.id==='other'?'dots':DEF_ICONS[+c.id.slice(1)-1]||'tag')}));
+  if(!cats.some(c=>c.id==='other')) cats.push({id:'other',n:'Altele',l:0,i:'dots'});
   const ids=new Set(cats.map(c=>c.id));
   const items=v.items.filter(okItem).map(e=>({id:Number(e.id)||Date.now(),k:e.k,a:e.a,d:e.d,c:e.k==='out'?(ids.has(e.c)?e.c:'other'):'',n:String(e.n||'').slice(0,80),fx:e.fx?String(e.fx):undefined}));
   const fixed=(Array.isArray(v.fixed)?v.fixed:[]).filter(f=>f&&typeof f.n==='string'&&Number.isInteger(f.a)&&f.a>0).map(f=>({id:String(f.id),n:f.n.slice(0,30),a:f.a,c:ids.has(f.c)?f.c:'other'}));
@@ -285,32 +349,39 @@ function svg(tag,attrs){ const n=document.createElementNS('http://www.w3.org/200
 function monthItems(y,m){ const p=pre(y,m); return S.items.filter(e=>e.d.startsWith(p)).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id); }
 function sums(list){ let i=0,o=0; const by={}; for(const e of list){ if(e.k==='in') i+=e.a; else { o+=e.a; by[e.c]=(by[e.c]||0)+e.a; } } return {i,o,by}; }
 
-function entryRow(e,withEdit){
-  const li=el('li'), dot=el('span','dot'); dot.style.background=e.k==='in'?'var(--in)':color(e.c);
-  const what=el('div','what');
-  what.append(el('div',null,e.n||(e.k==='in'?'Venit':cat(e.c).n)), el('small',null,roDate(e.d)+(e.k==='out'&&e.n?' · '+cat(e.c).n:'')));
-  const acts=el('div','acts');
-  if(withEdit){ const ed=el('button','mini','Modifică'); ed.type='button'; ed.onclick=()=>startEdit(e); acts.append(ed); }
-  const del=el('button','mini','Șterge'); del.type='button';
-  del.onclick=()=>{ if(del.classList.contains('sure')){ S.items=S.items.filter(x=>x.id!==e.id); if(editing===e.id) stopEdit(); save(); render(); }
-    else { del.classList.add('sure'); del.textContent='Sigur?'; setTimeout(()=>{ del.classList.remove('sure'); del.textContent='Șterge'; },3000); } };
-  acts.append(del);
-  li.append(dot,what,el('span','amt '+e.k,(e.k==='in'?'+':'-')+lei(e.a)),acts); return li;
+function twoTap(btn,icon,run){ btn.onclick=()=>{ if(btn.classList.contains('sure')) run(); else { btn.classList.add('sure'); btn.replaceChildren('Sigur?'); setTimeout(()=>{ btn.classList.remove('sure'); btn.replaceChildren(ico(icon)); },3000); } }; }
+function entryRow(e){
+  const li=el('li'), what=el('div','what');
+  what.append(el('div',null,e.n||(e.k==='in'?'Venit':cat(e.c).n)));
+  if(e.k==='out'&&e.n) what.append(el('small',null,cat(e.c).n));
+  const acts=el('div','acts'), ed=el('button','iconbtn'); ed.type='button'; ed.append(ico('pencil')); ed.setAttribute('aria-label','Modifică'); ed.onclick=()=>startEdit(e);
+  const del=el('button','iconbtn'); del.type='button'; del.append(ico('trash')); del.setAttribute('aria-label','Șterge');
+  twoTap(del,'trash',()=>{ S.items=S.items.filter(x=>x.id!==e.id); if(editing===e.id) stopEdit(); save(); render(); });
+  acts.append(ed,del);
+  li.append(e.k==='in'?tile('wallet','var(--in)'):tile(cat(e.c).i,color(e.c)),what,el('span','amt '+e.k,(e.k==='in'?'+':'-')+lei(e.a)),acts); return li;
 }
-function listInto(box,list,withEdit,emptyText){
+function dayName(d){ const t=iso(now), y=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1)); if(d===t) return 'Azi'; if(d===y) return 'Ieri';
+  const [Y,M,D]=d.split('-'); return new Date(+Y,+M-1,+D).toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'}); }
+function emptyBox(text){ const b=el('div','emptybox'); b.append(tile('note','var(--muted)'),el('p',null,text)); return b; }
+function listInto(box,list,emptyText){
   box.replaceChildren();
-  if(!list.length){ box.append(el('p','empty',emptyText)); return; }
-  const ul=el('ul','list'); for(const e of list) ul.append(entryRow(e,withEdit)); box.append(ul);
+  if(!list.length){ box.append(emptyBox(emptyText)); return; }
+  let ul=null, cur='';
+  for(const e of list){
+    if(e.d!==cur){ cur=e.d; const spent=list.filter(x=>x.d===cur&&x.k==='out').reduce((t,x)=>t+x.a,0), h=el('div','day');
+      h.append(el('span',null,dayName(cur)),el('span',null,spent?'-'+lei(spent):'')); ul=el('ul','list'); box.append(h,ul); }
+    ul.append(entryRow(e));
+  }
 }
 function catBars(box,by,total,useLimit,emptyText){
   box.replaceChildren();
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   if(useLimit) for(const c of S.cats) if(c.l&&!by[c.id]) rows.push([c.id,0]);
-  if(!rows.length){ box.append(el('p','empty',emptyText)); return; }
+  if(!rows.length){ box.append(emptyBox(emptyText)); return; }
   const top=rows[0][1]||1;
   for(const [id,a] of rows){
-    const c=cat(id), lim=useLimit?c.l:0, w=el('div','cat'), t=el('div','cat-top'), nm=el('span','name'), dot=el('span','dot');
-    dot.style.background=color(id); nm.append(dot,el('span',null,c.n));
+    const c=cat(id), lim=useLimit?c.l:0, w=el('div','cat'), t=el('div','cat-top'), nm=el('span','name');
+    nm.append(tile(c.i,color(id),true),el('span',null,c.n));
     t.append(nm,el('span','val',lim?lei(a,0)+' din '+lei(lim,0):lei(a)+(total?' · '+Math.round(a/total*100)+'%':'')));
     const tr=el('div','track'), fill=el('i'); fill.style.width=Math.min(100,lim?a/lim*100:a/top*100)+'%';
     fill.style.background=lim&&a>lim?'var(--out)':color(id); tr.append(fill); w.append(t,tr);
@@ -322,22 +393,25 @@ function catBars(box,by,total,useLimit,emptyText){
 function renderHome(){
   const list=monthItems(ym.y,ym.m), s=sums(list), left=s.i-s.o;
   $('tIn').textContent=lei(s.i); $('tOut').textContent=lei(s.o);
-  $('tLeft').textContent=lei(left); $('tLeft').className=left<0?'out':'';
-  const pd=$('perDay'), isNow=ym.y===now.getFullYear()&&ym.m===now.getMonth(); pd.className='hint';
+  $('tLeft').textContent=lei(left);
+  const pct=s.i?Math.min(100,Math.round(s.o/s.i*100)):(s.o?100:0), rg=svg('svg',{viewBox:'0 0 42 42',class:'ring',role:'img','aria-label':'Ai cheltuit '+pct+'% din ce ai făcut'});
+  rg.append(svg('circle',{cx:21,cy:21,r:15.915,fill:'none',stroke:'currentColor','stroke-opacity':.25,'stroke-width':4}),svg('circle',{cx:21,cy:21,r:15.915,fill:'none',stroke:'currentColor','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':pct+' '+(100-pct),'stroke-dashoffset':25}));
+  const rt=svg('text',{x:21,y:24,'text-anchor':'middle'}); rt.textContent=pct+'%'; rg.append(rt); $('ring').replaceChildren(rg);
+  const pd=$('perDay'), isNow=ym.y===now.getFullYear()&&ym.m===now.getMonth();
   if(!list.length) pd.textContent='Notează salariul la „Am primit bani” și cheltuielile la „Am dat bani”.';
   else if(isNow){
     const days=new Date(ym.y,ym.m+1,0).getDate()-now.getDate()+1, free=left-S.goal;
     if(free>0) pd.textContent='Mai poți cheltui cam '+lei(Math.floor(free/days/100)*100,0)+' pe zi ('+days+(days===1?' zi rămasă':' zile rămase')+(S.goal?', după ce pui deoparte '+lei(S.goal,0):'')+').';
-    else if(S.goal&&left>0){ pd.textContent='Ți-au rămas mai puțin decât cei '+lei(S.goal,0)+' pe care voiai să îi pui deoparte.'; pd.className='hint warn'; }
-    else { pd.textContent='Ai cheltuit mai mult decât ai făcut luna asta.'; pd.className='hint out'; }
+    else if(S.goal&&left>0){ pd.textContent='Ți-au rămas mai puțin decât cei '+lei(S.goal,0)+' pe care voiai să îi pui deoparte.'; }
+    else { pd.textContent='Ai cheltuit mai mult decât ai făcut luna asta.'; }
   } else pd.textContent=S.goal?(left>=S.goal?'Ai reușit să pui deoparte cei '+lei(S.goal,0)+'.':'Nu au ieșit cei '+lei(S.goal,0)+' de pus deoparte.'):'';
   const chips=$('fixedChips'); chips.replaceChildren(); $('fixedBox').hidden=!S.fixed.length;
   for(const f of S.fixed){
-    const paid=list.some(e=>e.fx===f.id), b=el('button','chip'+(paid?' done':''),(paid?'✓ ':'')+f.n+' · '+lei(f.a,0)); b.type='button'; b.disabled=paid;
+    const paid=list.some(e=>e.fx===f.id), b=el('button','chip'+(paid?' done':'')); b.type='button'; b.disabled=paid; b.append(tile(paid?'check':cat(f.c).i,paid?'var(--muted)':color(f.c),true),f.n+' · '+lei(f.a,0));
     b.onclick=()=>{ const d=isNow?iso(now):pre(ym.y,ym.m)+'-01'; S.items.push({id:Date.now(),k:'out',a:f.a,d,c:f.c,n:f.n,fx:f.id}); save(); render(); };
     chips.append(b);
   }
-  listInto($('recent'),list.slice(0,5),true,'Nimic notat în luna asta.');
+  listInto($('recent'),list.slice(0,6),'Nimic notat în luna asta. Scrie suma mai sus și apasă „Adaugă”.');
   const msg=$('msg'); if(!storageOk){ msg.textContent='Browserul ăsta nu mă lasă să salvez. Ce adaugi acum se pierde când închizi pagina.'; msg.hidden=false; }
 }
 
@@ -370,7 +444,7 @@ function renderMonth(){
   const fsel=$('filter'), cur=fsel.value||'all'; fsel.replaceChildren(new Option('Tot','all'),new Option('Doar ce am primit','in'));
   for(const c of S.cats) if(s.by[c.id]) fsel.append(new Option(c.n,c.id));
   fsel.value=[...fsel.options].some(o=>o.value===cur)?cur:'all';
-  const f=fsel.value; listInto($('all'),list.filter(e=>f==='all'||(f==='in'?e.k==='in':e.c===f)),true,'Nimic notat în luna asta.');
+  const f=fsel.value; listInto($('all'),list.filter(e=>f==='all'||(f==='in'?e.k==='in':e.c===f)),'Nimic notat în luna asta.');
 }
 
 function renderYear(){
@@ -400,35 +474,39 @@ function renderSet(){
   if(document.activeElement!==$('goal')) $('goal').value=plain(S.goal);
   const box=$('setCats'); box.replaceChildren();
   for(const c of S.cats){
-    const r=el('div','set-row'), dot=el('span','dot'); dot.style.background=color(c.id);
+    const r=el('div','set-row'), ib=el('button','tile'); ib.type='button'; ib.style.setProperty('--c',color(c.id)); ib.append(ico(c.i)); ib.setAttribute('aria-label','Schimbă iconița pentru '+c.n);
+    ib.onclick=()=>{ iconEdit=iconEdit===c.id?null:c.id; render(); };
     const n=el('input'); n.value=c.n; n.maxLength=30; n.setAttribute('aria-label','Numele categoriei');
     n.onchange=()=>{ const v=n.value.trim(); if(v) c.n=v; save(); render(); };
     const l=el('input'); l.value=plain(c.l); l.inputMode='decimal'; l.placeholder='limită'; l.setAttribute('aria-label','Limita pe lună pentru '+c.n);
     l.onchange=()=>{ c.l=l.value.trim()?(parseLei(l.value)||c.l):0; save(); render(); };
-    const d=el('button','mini','Șterge'); d.type='button'; if(c.id==='other'){ d.style.visibility='hidden'; d.disabled=true; }
-    d.onclick=()=>{ if(d.classList.contains('sure')){ for(const e of S.items) if(e.c===c.id) e.c='other'; for(const f of S.fixed) if(f.c===c.id) f.c='other'; S.cats=S.cats.filter(x=>x.id!==c.id); save(); render(); }
-      else { d.classList.add('sure'); d.textContent='Sigur?'; setTimeout(()=>{ d.classList.remove('sure'); d.textContent='Șterge'; },3000); } };
-    r.append(dot,n,l,d); box.append(r);
+    const d=el('button','iconbtn'); d.type='button'; d.append(ico('trash')); d.setAttribute('aria-label','Șterge categoria '+c.n); if(c.id==='other'){ d.style.visibility='hidden'; d.disabled=true; }
+    twoTap(d,'trash',()=>{ for(const e of S.items) if(e.c===c.id) e.c='other'; for(const f of S.fixed) if(f.c===c.id) f.c='other'; S.cats=S.cats.filter(x=>x.id!==c.id); if(selCat===c.id) selCat='other'; save(); render(); });
+    r.append(ib,n,l,d); box.append(r);
+    if(iconEdit===c.id){ const g=el('div','icongrid'); for(const k of CAT_ICONS){ const b=el('button','tile'); b.type='button'; b.style.setProperty('--c',color(c.id)); b.append(ico(k)); b.setAttribute('aria-pressed',k===c.i); b.setAttribute('aria-label','Iconița '+k); b.onclick=()=>{ c.i=k; iconEdit=null; save(); render(); }; g.append(b); } box.append(g); }
   }
   const ul=$('setFixed'); ul.replaceChildren();
   for(const f of S.fixed){ const li=el('li'), w=el('div','what'); w.append(el('div',null,f.n),el('small',null,cat(f.c).n));
-    const d=el('button','mini','Șterge'); d.type='button'; d.onclick=()=>{ S.fixed=S.fixed.filter(x=>x.id!==f.id); save(); render(); };
-    li.append(w,el('span','amt',lei(f.a,0)),d); ul.append(li); }
+    const d=el('button','iconbtn'); d.type='button'; d.append(ico('trash')); d.setAttribute('aria-label','Șterge '+f.n); twoTap(d,'trash',()=>{ S.fixed=S.fixed.filter(x=>x.id!==f.id); save(); render(); });
+    li.append(tile(cat(f.c).i,color(f.c)),w,el('span','amt',lei(f.a,0)),d); ul.append(li); }
   fillCats($('fxCat'));
 }
+function renderPicker(){ if(!S.cats.some(c=>c.id===selCat)) selCat=S.cats[0].id; const p=$('catPick'); p.replaceChildren();
+  for(const c of S.cats){ const b=el('button','pick'); b.type='button'; b.setAttribute('role','radio'); b.setAttribute('aria-checked',c.id===selCat); b.style.setProperty('--c',color(c.id));
+    b.append(tile(c.i,color(c.id)),el('span',null,c.n)); b.onclick=()=>{ selCat=c.id; renderPicker(); }; p.append(b); } }
 function fillCats(sel){ const v=sel.value; sel.replaceChildren(); for(const c of S.cats) sel.append(new Option(c.n,c.id)); if(S.cats.some(c=>c.id===v)) sel.value=v; }
 
 function render(){
   const name=new Date(ym.y,ym.m,1).toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
   for(const n of document.querySelectorAll('.monthName')) n.textContent=name;
-  fillCats($('cat'));
+  renderPicker();
   ({home:renderHome,month:renderMonth,year:renderYear,set:renderSet})[tab]();
 }
 function show(t){ tab=t; for(const v of ['home','month','year','set']) $('v-'+v).hidden=v!==t;
   for(const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-pressed',b.dataset.tab===t); render(); window.scrollTo(0,0); }
 function setKind(k){ kind=k; $('kOut').setAttribute('aria-pressed',k==='out'); $('kIn').setAttribute('aria-pressed',k==='in');
   $('catWrap').hidden=k==='in'; $('noteLabel').textContent=k==='in'?'De unde (ex. salariu)':'Ce anume (opțional)'; }
-function startEdit(e){ editing=e.id; show('home'); setKind(e.k); $('amount').value=plain(e.a); $('date').value=e.d; if(e.k==='out') $('cat').value=e.c; $('note').value=e.n;
+function startEdit(e){ editing=e.id; show('home'); setKind(e.k); $('amount').value=plain(e.a); $('date').value=e.d; if(e.k==='out'){ selCat=e.c; renderPicker(); } $('note').value=e.n;
   $('submit').textContent='Salvează modificarea'; $('cancelEdit').hidden=false; $('add').scrollIntoView({block:'center'}); }
 function stopEdit(){ editing=null; $('amount').value=''; $('note').value=''; $('date').value=iso(now); $('submit').textContent='Adaugă'; $('cancelEdit').hidden=true; }
 
@@ -442,13 +520,13 @@ $('add').addEventListener('submit',ev=>{
   const a=parseLei($('amount').value), d=$('date').value;
   if(a===null){ msg.textContent='Scrie suma doar cu cifre, de exemplu 85,50.'; msg.hidden=false; $('amount').focus(); return; }
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ msg.textContent='Alege data.'; msg.hidden=false; return; }
-  const data={k:kind,a,d,c:kind==='out'?$('cat').value:'',n:$('note').value.trim()};
+  const data={k:kind,a,d,c:kind==='out'?selCat:'',n:$('note').value.trim()};
   const old=editing&&S.items.find(x=>x.id===editing);
   if(old) Object.assign(old,data); else S.items.push({id:Date.now(),...data});
   save(); stopEdit(); const [y,m]=d.split('-'); ym={y:+y,m:+m-1}; render();
 });
 $('goal').onchange=()=>{ const v=$('goal').value.trim(); S.goal=v?(parseLei(v)||S.goal):0; save(); render(); };
-$('addCat').onclick=()=>{ const v=$('newCat').value.trim(); if(!v) return; S.cats.splice(S.cats.length-1,0,{id:'c'+Date.now(),n:v,l:0}); $('newCat').value=''; save(); render(); };
+$('addCat').onclick=()=>{ const v=$('newCat').value.trim(); if(!v) return; const nid='c'+Date.now(); S.cats.splice(S.cats.length-1,0,{id:nid,n:v,l:0,i:'tag'}); iconEdit=nid; $('newCat').value=''; save(); render(); };
 $('addFx').onclick=()=>{ const n=$('fxName').value.trim(), a=parseLei($('fxAmt').value), m=$('fxMsg'); m.hidden=true;
   if(!n||a===null){ m.textContent='Scrie numele și suma, de exemplu Chirie și 1500.'; m.hidden=false; return; }
   S.fixed.push({id:'f'+Date.now(),n,a,c:$('fxCat').value}); $('fxName').value=''; $('fxAmt').value=''; save(); render(); };
@@ -459,6 +537,7 @@ $('restore').onclick=()=>{ const m=$('backupMsg'); m.hidden=false; let v; try{ v
   if(!v){ m.textContent='Textul lipit nu e o copie de siguranță făcută de aici. Nu am schimbat nimic.'; return; }
   S=v; save(); render(); m.textContent='Am pus datele înapoi: '+S.items.length+' rânduri.'; };
 
+for(const n of document.querySelectorAll('[data-ico]')) n.prepend(ico(n.dataset.ico));
 load(); $('date').value=iso(now); setKind('out'); render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
