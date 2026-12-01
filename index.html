@@ -52,9 +52,9 @@ button.tile{border:0;padding:0}
 .hero p{font-size:.88rem;opacity:.92;margin-top:6px}
 .hero svg.ring{width:74px;height:74px;flex:none}
 .hero .ring text{fill:var(--on-accent);font:700 9px var(--display)}
-.stat{display:flex;align-items:center;gap:10px}
-.stat div{min-width:0}
-.stat b{font-size:1.05rem}
+.stat{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px}
+.stat div{display:contents}
+.stat b{grid-column:1/-1;font-size:1.1rem}
 .stat{padding:12px 10px}
 .picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .pick{border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:var(--muted)}
@@ -133,6 +133,13 @@ input,select,textarea{background:var(--bg);border:1px solid var(--line);border-r
 .track{height:8px;background:var(--track);border-radius:4px;overflow:hidden;margin-top:5px}
 .track i{display:block;height:100%;border-radius:4px}
 .cat small{display:block;margin-top:3px;font-size:.82rem;color:var(--muted)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:10px 4px;font-weight:600;color:var(--muted);min-width:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;padding:4px 2px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface);background:var(--c);box-shadow:0 0 0 1px var(--line);padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--fg)}
+.opts{display:flex;flex-direction:column;gap:14px}
 .weeks{display:flex;flex-direction:column;gap:8px}
 .week{display:grid;grid-template-columns:5.2rem 1fr auto;gap:10px;align-items:center;font-size:.9rem}
 .week .track{margin:0}
@@ -177,7 +184,7 @@ textarea{min-height:80px}
       <button class="ghost" type="button" id="installHow">Cum?</button>
     </div>
     <div class="totals">
-      <div class="hero"><div class="txt"><span>Rămas luna asta</span><b id="tLeft"></b><p id="perDay"></p></div><div id="ring"></div></div>
+      <div class="hero"><div class="txt"><span id="leftLabel">Rămas luna asta</span><b id="tLeft"></b><p id="perDay"></p></div><div id="ring"></div></div>
       <div class="card total stat"><span class="tile" style="--c:var(--in)" data-ico="up"></span><div><span>Am făcut</span><b id="tIn" class="in"></b></div></div>
       <div class="card total stat"><span class="tile" style="--c:var(--out)" data-ico="down"></span><div><span>Am cheltuit</span><b id="tOut" class="out"></b></div></div>
     </div>
@@ -187,7 +194,7 @@ textarea{min-height:80px}
         <button type="button" id="kIn" aria-pressed="false">Am primit bani</button>
       </div>
       <div class="row">
-        <label>Suma (lei)<input id="amount" inputmode="decimal" autocomplete="off" placeholder="ex. 85,50"></label>
+        <label><span>Suma (<span class="curName">lei</span>)</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="ex. 85,50"></label>
         <label>Data<input id="date" type="date"></label>
       </div>
       <div id="catWrap"><label style="margin-bottom:6px">Pe ce</label><div class="picker" id="catPick" role="radiogroup" aria-label="Categoria"></div></div>
@@ -245,16 +252,26 @@ textarea{min-height:80px}
   <section class="view" id="v-set" hidden>
     <button class="ghost" type="button" id="openGuide">Cum se folosește aplicația</button>
     <div>
-      <h2>Cât vreau să pun deoparte pe lună</h2>
+      <h2>Cum arată și cum socotesc</h2>
+      <div class="card opts">
+        <div><label style="margin-bottom:6px">Temă</label><div class="seg" id="segTheme"></div></div>
+        <div><label style="margin-bottom:6px">Culoarea aplicației</label><div class="swatches" id="accents"></div></div>
+        <div><label style="margin-bottom:6px">Monedă</label><div class="seg" id="segCur"></div></div>
+        <div><label style="margin-bottom:6px">Primesc banii</label><div class="seg" id="segPay"></div>
+          <p class="hint" style="margin-top:6px">La „Săptămânal”, pe prima pagină vezi cât ți-a rămas din săptămâna asta. În „Luna” ai oricum fiecare săptămână cu numărul ei.</p></div>
+      </div>
+    </div>
+    <div>
+      <h2 id="goalTitle">Cât vreau să pun deoparte pe lună</h2>
       <div class="card">
-        <label>Suma (lei)<input id="goal" inputmode="decimal" autocomplete="off" placeholder="ex. 500"></label>
+        <label><span>Suma (<span class="curName">lei</span>)</span><input id="goal" inputmode="decimal" autocomplete="off" placeholder="ex. 500"></label>
         <p class="hint">Se scade din ce îți rămâne când calculez cât mai poți cheltui pe zi.</p>
       </div>
     </div>
     <div>
       <h2>Categorii și limita pe lună</h2>
       <div class="card">
-        <p class="hint" style="margin:0 0 8px">Limita e opțională. Dacă pui una, îți arăt când te apropii de ea sau o depășești.</p>
+        <p class="hint" style="margin:0 0 8px">Limita e opțională. Dacă pui una, îți arăt când te apropii de ea sau o depășești. Atinge iconița ca să îi schimbi desenul și culoarea.</p>
         <div id="setCats"></div>
         <div class="add-row"><input id="newCat" placeholder="Categorie nouă" maxlength="30" aria-label="Categorie nouă"><button class="ghost" type="button" id="addCat">Adaugă</button></div>
       </div>
@@ -301,8 +318,8 @@ textarea{min-height:80px}
 
 <script>
 // Category colours: mid-luminance hues that stay readable on both the light and the dark surface.
-const COLORS=['#2a9d8f','#e07a3f','#5b7fd1','#c9539a','#8a9a2b','#d14f4f','#3f9fc9','#a56cd6','#c79a1e','#4fae5f','#d4688a','#6f7fb8','#b0703c','#7d8c88'];
-const DEF=['Mâncare (magazin)','Restaurante / Comenzi','Chirie / Rată','Utilități','Transport / Benzină','Telefon / Internet','Abonamente','Haine','Sănătate','Distracție / Ieșiri','Țigări / Alcool','Cadouri','Casă'];
+const COLORS=['#2a9d8f','#e07a3f','#5b7fd1','#c9539a','#8a9a2b','#d14f4f','#3f9fc9','#a56cd6','#c79a1e','#4fae5f','#d4688a','#6f7fb8','#b0703c','#7d8c88','#2f8f5b','#b8556b'];
+const DEF=['Mâncare (magazin)','Restaurante / Comenzi','Chirie / Rată','Utilități','Transport / Benzină','Telefon / Internet','Abonamente','Haine','Sănătate','Distracție / Ieșiri','Țigări / Alcool','Cadouri','Casă','Gaming / Jocuri'];
 const C=(x,y,r)=>'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0';
 const ICONS={
   cart:['M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6',C(9.5,19,1.3),C(16.5,19,1.3)],
@@ -323,7 +340,12 @@ const ICONS={
   book:['M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z','M5 17a3 3 0 0 1 3-3h11'],
   plane:['M3 13l18-8-6 16-3-7z'],
   coffee:['M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z','M17 10h2a2 2 0 0 1 0 4h-2','M8 3v2','M12 3v2'],
-  game:['M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.5 1.5L15 14H9l-1.5 1.5A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4z'],
+  game:['M6 7h12a4 4 0 0 1 4 4v3a3 3 0 0 1-5.5 1.5L15 14H9l-1.5 1.5A3 3 0 0 1 2 14v-3a4 4 0 0 1 4-4z','M6 10.5h3','M7.5 9v3',C(16,9.5,.5),C(18,11.5,.5)],
+  heart:['M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+  music:['M9 18V5l10-2v13',C(6.5,18,2.5),C(16.5,16,2.5)],
+  tv:['M3 6h18v11H3z','M8 21h8','M12 17v4'],
+  bus:['M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2z','M4 11h16',C(8,19,1.4),C(16,19,1.4)],
+  key:[C(8,15,4),'M11 12l9-9','M16 7l3 3'],
   tag:['M4 4h7l9 9-7 7-9-9z',C(8,8,.6)],
   paw:[C(7,10,1.5),C(12,7,1.5),C(17,10,1.5),'M8 17a4 4 0 0 1 8 0c0 2-2 2.5-4 2.5S8 19 8 17z'],
   child:[C(12,6,2.5),'M7 21v-6a5 5 0 0 1 10 0v6'],
@@ -334,31 +356,38 @@ const ICONS={
   share:['M12 15V3','M8 7l4-4 4 4','M7 11H5v9h14v-9h-2'], shield:['M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z','M9 12l2 2 4-4'],
   pencil:['M4 20l1-4L16 5l3 3L8 19z'], trash:['M5 7h14','M9 7V4h6v3','M7 7l1 13h8l1-13'], check:['M5 12l5 5 9-10'], note:['M6 3h9l4 4v14H6z','M9 12h7','M9 16h7']
 };
-const CAT_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp','gym','book','plane','coffee','game','paw','child','tag','dots'];
-const DEF_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp'];
+const CAT_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp','gym','book','plane','coffee','game','tv','music','heart','bus','key','paw','child','tag','dots'];
+const DEF_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp','game'];
 function ico(name){ const s=svg('svg',{viewBox:'0 0 24 24',class:'ico','aria-hidden':'true'}); for(const d of ICONS[name]||ICONS.tag) s.append(svg('path',{d})); return s; }
 function tile(name,c,sm){ const t=el('span','tile'+(sm?' sm':'')); t.style.setProperty('--c',c); t.append(ico(name)); return t; }
 const KEY='buget-marian-v2', OLD='buget-marian-v1', $=id=>document.getElementById(id);
 const now=new Date();
-let S={items:[],cats:[],fixed:[],goal:0}, storageOk=true, kind='out', editing=null, tab='home', selCat='c1', iconEdit=null;
+const ACC={teal:['#0f6e63','#4cc2b1','Verde-albastru'],blue:['#1f5fbf','#8ab4ff','Albastru'],purple:['#6b3fb8','#b9a0f5','Mov'],pink:['#b02a6f','#f08cc0','Roz'],orange:['#a8500f','#f0a868','Portocaliu'],gray:['#3d4a47','#c5d0cc','Gri']};
+const CUR={lei:'lei',eur:'€',usd:'$',gbp:'£'}, THEMES=['auto','light','dark'], mqDark=matchMedia('(prefers-color-scheme: dark)');
+function ui0(){ return {theme:'auto',accent:'teal',cur:'lei',pay:'month',g:1}; }
+let S={items:[],cats:[],fixed:[],goal:0,ui:ui0()}, storageOk=true, kind='out', editing=null, tab='home', selCat='c1', iconEdit=null;
 let ym={y:now.getFullYear(),m:now.getMonth()}, yy=now.getFullYear();
 
-function fresh(){ return {items:[],fixed:[],goal:0,cats:DEF.map((n,i)=>({id:'c'+(i+1),n,l:0,i:DEF_ICONS[i]})).concat([{id:'other',n:'Altele',l:0,i:'dots'}])}; }
+function fresh(){ return {items:[],fixed:[],goal:0,ui:ui0(),cats:DEF.map((n,i)=>({id:'c'+(i+1),n,l:0,i:DEF_ICONS[i]})).concat([{id:'other',n:'Altele',l:0,i:'dots'}])}; }
 function okItem(e){ return e && (e.k==='in'||e.k==='out') && Number.isInteger(e.a) && e.a>0 && /^\d{4}-\d{2}-\d{2}$/.test(e.d); }
 function clean(v){
   if(!v||!Array.isArray(v.items)||!Array.isArray(v.cats)) return null;
-  const cats=v.cats.filter(c=>c&&typeof c.id==='string'&&typeof c.n==='string').map(c=>({id:c.id,n:c.n.slice(0,30),l:Number.isInteger(c.l)&&c.l>0?c.l:0,i:CAT_ICONS.includes(c.i)?c.i:(c.id==='other'?'dots':DEF_ICONS[+c.id.slice(1)-1]||'tag')}));
+  const cats=v.cats.filter(c=>c&&typeof c.id==='string'&&typeof c.n==='string').map(c=>({id:c.id,n:c.n.slice(0,30),l:Number.isInteger(c.l)&&c.l>0?c.l:0,i:CAT_ICONS.includes(c.i)?c.i:(c.id==='other'?'dots':DEF_ICONS[+c.id.slice(1)-1]||'tag'),col:COLORS.includes(c.col)?c.col:undefined}));
   if(!cats.some(c=>c.id==='other')) cats.push({id:'other',n:'Altele',l:0,i:'dots'});
   const ids=new Set(cats.map(c=>c.id));
   const items=v.items.filter(okItem).map(e=>({id:Number(e.id)||Date.now(),k:e.k,a:e.a,d:e.d,c:e.k==='out'?(ids.has(e.c)?e.c:'other'):'',n:String(e.n||'').slice(0,80),fx:e.fx?String(e.fx):undefined}));
   const fixed=(Array.isArray(v.fixed)?v.fixed:[]).filter(f=>f&&typeof f.n==='string'&&Number.isInteger(f.a)&&f.a>0).map(f=>({id:String(f.id),n:f.n.slice(0,30),a:f.a,c:ids.has(f.c)?f.c:'other'}));
-  return {items,cats,fixed,goal:Number.isInteger(v.goal)&&v.goal>0?v.goal:0};
+  const u=v.ui||{}, ui={theme:THEMES.includes(u.theme)?u.theme:'auto',accent:Object.keys(ACC).includes(u.accent)?u.accent:'teal',cur:Object.keys(CUR).includes(u.cur)?u.cur:'lei',pay:u.pay==='week'?'week':'month',g:u.g?1:0};
+  return {items,cats,fixed,ui,goal:Number.isInteger(v.goal)&&v.goal>0?v.goal:0};
 }
 function load(){
   S=fresh();
   try{
     const v=clean(JSON.parse(localStorage.getItem(KEY)||'null'));
-    if(v){ S=v; return; }
+    if(v){ S=v;
+      // data saved before the gaming category existed gets it once
+      if(!S.ui.g){ S.ui.g=1; if(!S.cats.some(c=>c.i==='game')) S.cats.splice(S.cats.length-1,0,{id:'c'+Date.now(),n:'Gaming / Jocuri',l:0,i:'game'}); save(); }
+      return; }
     const old=JSON.parse(localStorage.getItem(OLD)||'null');   // first version stored category names, not ids
     if(Array.isArray(old)){ for(const e of old.filter(okItem)){ const c=S.cats.find(x=>x.n===e.c); S.items.push({id:e.id,k:e.k,a:e.a,d:e.d,c:e.k==='out'?(c?c.id:'other'):'',n:String(e.n||'')}); } save(); }
   }catch(e){ storageOk=false; }
@@ -366,16 +395,24 @@ function load(){
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); storageOk=true; }catch(e){ storageOk=false; } }
 
 function parseLei(s){ s=String(s).trim().replace(/\s/g,'').replace(',','.'); if(!/^\d+(\.\d{1,2})?$/.test(s)) return null; const b=Math.round(parseFloat(s)*100); return b>0?b:null; }
-function lei(b,dec){ const neg=b<0; b=Math.abs(b); const d=dec===0?0:2; return (neg?'-':'')+(b/100).toLocaleString('ro-RO',{minimumFractionDigits:d,maximumFractionDigits:d})+' lei'; }
+function lei(b,dec){ const neg=b<0; b=Math.abs(b); const d=dec===0?0:2; return (neg?'-':'')+(b/100).toLocaleString('ro-RO',{minimumFractionDigits:d,maximumFractionDigits:d})+' '+CUR[S.ui.cur]; }
 function plain(b){ return b?String(b/100).replace('.',','):''; }
 function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function pre(y,m){ return y+'-'+String(m+1).padStart(2,'0'); }
 function roDate(d){ const [y,m,dd]=d.split('-'); return dd+'.'+m+'.'+y; }
 function cat(id){ return S.cats.find(c=>c.id===id)||S.cats.find(c=>c.id==='other'); }
-function color(id){ const i=S.cats.findIndex(c=>c.id===id); return COLORS[(i<0?COLORS.length-1:i)%COLORS.length]; }
+function color(id){ const i=S.cats.findIndex(c=>c.id===id); if(i>=0&&S.cats[i].col) return S.cats[i].col; return COLORS[(i<0?COLORS.length-1:i)%COLORS.length]; }
 function el(tag,cls,text){ const n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
 function svg(tag,attrs){ const n=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const k in attrs) n.setAttribute(k,attrs[k]); return n; }
 function monthItems(y,m){ const p=pre(y,m); return S.items.filter(e=>e.d.startsWith(p)).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id); }
+function weekStart(d){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-(x.getDay()+6)%7); return x; }   // Monday
+function weekNo(mon){ const th=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+3); return 1+Math.round((mon-weekStart(new Date(th.getFullYear(),0,4)))/6048e5); }   // ISO 8601: week 1 holds 4 January
+function weekEnd(mon){ return new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6); }
+function weekItems(mon){ const a=iso(mon), b=iso(weekEnd(mon)); return S.items.filter(e=>e.d>=a&&e.d<=b); }
+function shortDay(d){ return d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'}); }
+function applyUi(){ const r=document.documentElement, t=S.ui.theme, dark=t==='dark'||(t==='auto'&&mqDark.matches);
+  if(t==='auto') r.removeAttribute('data-theme'); else r.dataset.theme=t;
+  r.style.setProperty('--accent',ACC[S.ui.accent][dark?1:0]); r.style.setProperty('--on-accent',dark?'#0b1513':'#ffffff'); return dark; }
 function sums(list){ let i=0,o=0; const by={}; for(const e of list){ if(e.k==='in') i+=e.a; else { o+=e.a; by[e.c]=(by[e.c]||0)+e.a; } } return {i,o,by}; }
 
 function twoTap(btn,icon,run){ btn.onclick=()=>{ if(btn.classList.contains('sure')) run(); else { btn.classList.add('sure'); btn.replaceChildren('Sigur?'); setTimeout(()=>{ btn.classList.remove('sure'); btn.replaceChildren(ico(icon)); },3000); } }; }
@@ -420,20 +457,23 @@ function catBars(box,by,total,useLimit,emptyText){
 }
 
 function renderHome(){
-  const list=monthItems(ym.y,ym.m), s=sums(list), left=s.i-s.o;
+  const list=monthItems(ym.y,ym.m), isNow=ym.y===now.getFullYear()&&ym.m===now.getMonth(), wk=S.ui.pay==='week'&&isNow, mon=weekStart(now);
+  const s=wk?sums(weekItems(mon)):sums(list), left=s.i-s.o, per=wk?'săptămâna asta':'luna asta';
+  $('leftLabel').textContent=wk?'Rămas săpt. '+weekNo(mon)+' ('+shortDay(mon)+' - '+shortDay(weekEnd(mon))+')':'Rămas luna asta';
   $('tIn').textContent=lei(s.i); $('tOut').textContent=lei(s.o);
   $('tLeft').textContent=lei(left);
   const pct=s.i?Math.min(100,Math.round(s.o/s.i*100)):(s.o?100:0), rg=svg('svg',{viewBox:'0 0 42 42',class:'ring',role:'img','aria-label':'Ai cheltuit '+pct+'% din ce ai făcut'});
   rg.append(svg('circle',{cx:21,cy:21,r:15.915,fill:'none',stroke:'currentColor','stroke-opacity':.25,'stroke-width':4}),svg('circle',{cx:21,cy:21,r:15.915,fill:'none',stroke:'currentColor','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':pct+' '+(100-pct),'stroke-dashoffset':25}));
   const rt=svg('text',{x:21,y:24,'text-anchor':'middle'}); rt.textContent=pct+'%'; rg.append(rt); $('ring').replaceChildren(rg);
-  const pd=$('perDay'), isNow=ym.y===now.getFullYear()&&ym.m===now.getMonth();
-  if(!list.length) pd.textContent='Notează salariul la „Am primit bani” și cheltuielile la „Am dat bani”.';
+  const pd=$('perDay');
+  if(!list.length&&!s.i&&!s.o) pd.textContent='Notează salariul la „Am primit bani” și cheltuielile la „Am dat bani”.';
   else if(isNow){
-    const days=new Date(ym.y,ym.m+1,0).getDate()-now.getDate()+1, free=left-S.goal;
+    const days=wk?7-(now.getDay()+6)%7:new Date(ym.y,ym.m+1,0).getDate()-now.getDate()+1, free=left-S.goal;
     if(free>0) pd.textContent='Mai poți cheltui cam '+lei(Math.floor(free/days/100)*100,0)+' pe zi ('+days+(days===1?' zi rămasă':' zile rămase')+(S.goal?', după ce pui deoparte '+lei(S.goal,0):'')+').';
     else if(S.goal&&left>0){ pd.textContent='Ți-au rămas mai puțin decât cei '+lei(S.goal,0)+' pe care voiai să îi pui deoparte.'; }
-    else { pd.textContent='Ai cheltuit mai mult decât ai făcut luna asta.'; }
-  } else pd.textContent=S.goal?(left>=S.goal?'Ai reușit să pui deoparte cei '+lei(S.goal,0)+'.':'Nu au ieșit cei '+lei(S.goal,0)+' de pus deoparte.'):'';
+    else if(!s.i&&!s.o) pd.textContent='Nimic notat săptămâna asta. Banii primiți îi treci la „Am primit bani”.';
+    else { pd.textContent='Ai cheltuit mai mult decât ai făcut '+per+'.'; }
+  } else pd.textContent=S.goal&&S.ui.pay!=='week'?(left>=S.goal?'Ai reușit să pui deoparte cei '+lei(S.goal,0)+'.':'Nu au ieșit cei '+lei(S.goal,0)+' de pus deoparte.'):'';
   const chips=$('fixedChips'); chips.replaceChildren(); $('fixedBox').hidden=!S.fixed.length;
   for(const f of S.fixed){
     const paid=list.some(e=>e.fx===f.id), b=el('button','chip'+(paid?' done':'')); b.type='button'; b.disabled=paid; b.append(tile(paid?'check':cat(f.c).i,paid?'var(--muted)':color(f.c),true),f.n+' · '+lei(f.a,0));
@@ -452,7 +492,7 @@ function renderMonth(){
   let off=25; const parts=Object.entries(s.by).sort((a,b)=>b[1]-a[1]);
   for(const [id,a] of parts){ const p=a/s.o*100; g.append(svg('circle',{cx:21,cy:21,r:15.915,fill:'none',stroke:color(id),'stroke-width':5,'stroke-dasharray':p+' '+(100-p),'stroke-dashoffset':off})); off-=p; }
   const t1=svg('text',{x:21,y:21.5,'text-anchor':'middle','font-size':5}); t1.textContent=(s.o/100).toLocaleString('ro-RO',{maximumFractionDigits:0});
-  const t2=svg('text',{x:21,y:26.5,'text-anchor':'middle','font-size':2.8,class:'sub'}); t2.textContent='lei cheltuiți';
+  const t2=svg('text',{x:21,y:26.5,'text-anchor':'middle','font-size':2.8,class:'sub'}); t2.textContent=CUR[S.ui.cur]+' cheltuiți';
   g.append(t1,t2);
   const side=el('div'); side.style.cssText='flex:1;min-width:0';
   side.append(el('div','in','Am făcut: '+lei(s.i)), el('div','out','Am cheltuit: '+lei(s.o)), el('div',null,'Rămas: '+lei(s.i-s.o)));
@@ -463,12 +503,15 @@ function renderMonth(){
   catBars($('cats'),s.by,s.o,true,'Încă nicio cheltuială în luna asta.');
 
   const wk=$('weeks'); wk.replaceChildren();
-  const last=new Date(ym.y,ym.m+1,0).getDate(), w=[0,0,0,0,0];
-  for(const e of list) if(e.k==='out') w[Math.min(4,Math.floor((+e.d.slice(8)-1)/7))]+=e.a;
-  const mx=Math.max(...w,1);
-  for(let i=0;i<(last>28?5:4);i++){
-    const r=el('div','week'), tr=el('div','track'), f=el('i'); f.style.width=(w[i]/mx*100)+'%'; f.style.background='var(--accent)'; tr.append(f);
-    r.append(el('span',null,(i*7+1)+' - '+Math.min(last,i*7+7)),tr,el('span',null,lei(w[i],0))); wk.append(r);
+  const end=new Date(ym.y,ym.m+1,0), curW=iso(weekStart(now)), WK=[];
+  for(let m=weekStart(new Date(ym.y,ym.m,1)); m<=end; m=new Date(m.getFullYear(),m.getMonth(),m.getDate()+7)) WK.push([m,sums(weekItems(m))]);
+  const mx=Math.max(...WK.map(x=>x[1].o),1);
+  for(const [m,x] of WK){   // whole Monday-Sunday weeks, so a weekly pay matches its own week even across a month edge
+    const r=el('div','cat'), t=el('div','cat-top'), nm=el('span','name'), tr=el('div','track'), f=el('i'), over=x.i>0&&x.o>x.i;
+    nm.append(el('span',null,'Săpt. '+weekNo(m)+(iso(m)===curW?' (acum)':'')));
+    t.append(nm,el('span','val',x.i?'Rămas '+lei(x.i-x.o,0):lei(x.o,0)));
+    f.style.width=Math.min(100,x.i?x.o/x.i*100:x.o/mx*100)+'%'; f.style.background=over?'var(--out)':'var(--accent)'; tr.append(f);
+    r.append(t,tr,el('small',over?'out':null,shortDay(m)+' - '+shortDay(weekEnd(m))+' · făcut '+lei(x.i,0)+' · cheltuit '+lei(x.o,0))); wk.append(r);
   }
   const fsel=$('filter'), cur=fsel.value||'all'; fsel.replaceChildren(new Option('Tot','all'),new Option('Doar ce am primit','in'));
   for(const c of S.cats) if(s.by[c.id]) fsel.append(new Option(c.n,c.id));
@@ -500,6 +543,10 @@ function renderYear(){
 }
 
 function renderSet(){
+  const dark=applyUi(), seg=(id,key,opts)=>{ const b=$(id); b.replaceChildren(); for(const [v,t] of opts){ const x=el('button',null,t); x.type='button'; x.setAttribute('aria-pressed',S.ui[key]===v); x.onclick=()=>{ S.ui[key]=v; save(); render(); }; b.append(x); } };
+  seg('segTheme','theme',[['auto','Ca telefonul'],['light','Luminos'],['dark','Întunecat']]); seg('segCur','cur',[['lei','Lei'],['eur','Euro €'],['usd','$'],['gbp','£']]); seg('segPay','pay',[['month','Lunar'],['week','Săptămânal']]);
+  const ac=$('accents'); ac.replaceChildren(); for(const k in ACC){ const b=el('button','sw'); b.type='button'; b.style.setProperty('--c',ACC[k][dark?1:0]); b.setAttribute('aria-pressed',S.ui.accent===k); b.setAttribute('aria-label',ACC[k][2]); b.onclick=()=>{ S.ui.accent=k; save(); render(); }; ac.append(b); }
+  $('goalTitle').textContent='Cât vreau să pun deoparte pe '+(S.ui.pay==='week'?'săptămână':'lună'); $('fxAmt').placeholder=CUR[S.ui.cur];
   if(document.activeElement!==$('goal')) $('goal').value=plain(S.goal);
   const box=$('setCats'); box.replaceChildren();
   for(const c of S.cats){
@@ -512,7 +559,8 @@ function renderSet(){
     const d=el('button','iconbtn'); d.type='button'; d.append(ico('trash')); d.setAttribute('aria-label','Șterge categoria '+c.n); if(c.id==='other'){ d.style.visibility='hidden'; d.disabled=true; }
     twoTap(d,'trash',()=>{ for(const e of S.items) if(e.c===c.id) e.c='other'; for(const f of S.fixed) if(f.c===c.id) f.c='other'; S.cats=S.cats.filter(x=>x.id!==c.id); if(selCat===c.id) selCat='other'; save(); render(); });
     r.append(ib,n,l,d); box.append(r);
-    if(iconEdit===c.id){ const g=el('div','icongrid'); for(const k of CAT_ICONS){ const b=el('button','tile'); b.type='button'; b.style.setProperty('--c',color(c.id)); b.append(ico(k)); b.setAttribute('aria-pressed',k===c.i); b.setAttribute('aria-label','Iconița '+k); b.onclick=()=>{ c.i=k; iconEdit=null; save(); render(); }; g.append(b); } box.append(g); }
+    if(iconEdit===c.id){ const g=el('div','icongrid'); for(const k of CAT_ICONS){ const b=el('button','tile'); b.type='button'; b.style.setProperty('--c',color(c.id)); b.append(ico(k)); b.setAttribute('aria-pressed',k===c.i); b.setAttribute('aria-label','Iconița '+k); b.onclick=()=>{ c.i=k; save(); render(); }; g.append(b); } box.append(g);
+      const sw=el('div','swatches'); for(const k of COLORS){ const b=el('button','sw'); b.type='button'; b.style.setProperty('--c',k); b.setAttribute('aria-pressed',color(c.id)===k); b.setAttribute('aria-label','Culoarea '+k); b.onclick=()=>{ c.col=k; save(); render(); }; sw.append(b); } box.append(sw); }
   }
   const ul=$('setFixed'); ul.replaceChildren();
   for(const f of S.fixed){ const li=el('li'), w=el('div','what'); w.append(el('div',null,f.n),el('small',null,cat(f.c).n));
@@ -526,6 +574,7 @@ function renderPicker(){ if(!S.cats.some(c=>c.id===selCat)) selCat=S.cats[0].id;
 function fillCats(sel){ const v=sel.value; sel.replaceChildren(); for(const c of S.cats) sel.append(new Option(c.n,c.id)); if(S.cats.some(c=>c.id===v)) sel.value=v; }
 
 function render(){
+  applyUi(); for(const n of document.querySelectorAll('.curName')) n.textContent=CUR[S.ui.cur];
   const name=new Date(ym.y,ym.m,1).toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
   for(const n of document.querySelectorAll('.monthName')) n.textContent=name;
   renderPicker();
@@ -575,8 +624,8 @@ const GUIDE=[
   {i:'wallet',t:'Bine ai venit',p:['Aici notezi ce bani îți intră și pe ce îi dai. Aplicația îți arată pe loc cât ți-a rămas luna asta și pe ce s-au dus cei mai mulți bani.','Durează un minut să vezi cum merge.']},
   {id:'install',i:'share',t:'Pune aplicația pe telefon',ol:['Deschide pagina asta în Safari.','Apasă butonul Partajare din bara de jos (pătratul cu săgeata în sus).','Derulează și alege „Adaugă la ecranul principal”, apoi „Adaugă”.','Închide Safari și deschide aplicația din iconița „Buget” de pe ecran.'],n:'Fă asta înainte să începi să notezi: aplicația de pe ecranul principal își ține datele separat de Safari. După instalare merge și fără internet.'},
   {i:'cart',t:'Notează banii',ol:['Alege „Am dat bani” sau „Am primit bani”.','Scrie suma și atinge categoria.','Apasă „Adaugă”.'],n:'Salariul îl treci la „Am primit bani”. Poți nota zilnic sau o dată pe săptămână, schimbând data. Cu creionul modifici un rând, cu coșul îl ștergi.'},
-  {i:'pie',t:'Vezi pe ce se duc',p:['„Luna” îți arată cheltuielile pe categorii și pe săptămâni și cum stai față de luna trecută.','„Anul” îți arată toate lunile una lângă alta și cât cheltuiești în medie.','Cu săgețile de sus te muți la altă lună sau la alt an.']},
-  {i:'sliders',t:'Fă-o a ta',p:['În „Setări” redenumești, ștergi sau adaugi categorii și le alegi iconița (atinge iconița).','Pune o limită pe lună la o categorie și vezi când te apropii de ea.','Treci cheltuielile fixe (chirie, rate, abonamente) ca să le bifezi dintr-o atingere și scrie cât vrei să pui deoparte pe lună.']},
+  {i:'pie',t:'Vezi pe ce se duc',p:['„Luna” îți arată cheltuielile pe categorii și pe săptămâni (Săpt. 49, 50 ...), cu cât ai făcut și cât ți-a rămas în fiecare.','„Anul” îți arată toate lunile una lângă alta și cât cheltuiești în medie.','Cu săgețile de sus te muți la altă lună sau la alt an.']},
+  {i:'sliders',t:'Fă-o a ta',p:['În „Setări” alegi tema, culoarea aplicației, moneda (lei, euro) și dacă primești banii lunar sau săptămânal.','Tot acolo redenumești, ștergi sau adaugi categorii și le alegi iconița și culoarea (atinge iconița).','Pune o limită pe lună la o categorie și vezi când te apropii de ea.','Treci cheltuielile fixe (chirie, rate, abonamente) ca să le bifezi dintr-o atingere și scrie cât vrei să pui deoparte pe lună.']},
   {i:'shield',t:'Păstrează-ți datele',p:['Tot ce notezi rămâne doar pe telefonul tău. Nu se trimite nicăieri.','Din când în când intră în „Setări” → „Copie de siguranță” → „Copiază datele” și lipește textul într-un loc sigur (de exemplu într-o notiță). Dacă schimbi telefonul, îl lipești înapoi și ai totul.'],n:'Ghidul ăsta îl găsești oricând în „Setări”.'}
 ].filter(g=>!(g.id==='install'&&STANDALONE));
 let gi=0;
@@ -594,7 +643,7 @@ $('installHow').onclick=()=>showGuide(Math.max(0,GUIDE.findIndex(g=>g.id==='inst
 $('install').hidden=STANDALONE;
 let toastT; function toast(t){ const n=$('toast'); n.textContent=t; n.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ n.hidden=true; },1600); }
 let seen=false; try{ seen=!!localStorage.getItem(SEEN); }catch(e){}
-load(); $('date').value=iso(now); setKind('out'); render();
+load(); if(mqDark.addEventListener) mqDark.addEventListener('change',()=>render()); $('date').value=iso(now); setKind('out'); render();
 if(!seen) showGuide(0);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
