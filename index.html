@@ -69,6 +69,22 @@ button.tile{border:0;padding:0}
 .icongrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:8px 0 12px}
 .icongrid button{justify-self:center}
 .icongrid button[aria-pressed="true"]{outline:2px solid var(--c);outline-offset:2px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet-card{background:var(--surface);color:var(--fg);border-radius:18px;padding:22px 18px 16px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow:auto}
+.sheet-card .tile{width:52px;height:52px;border-radius:15px}
+.sheet-card .tile .ico{width:26px;height:26px}
+.g-title{font:700 1.3rem/1.2 var(--display);text-transform:none;letter-spacing:0;color:var(--fg);margin:0}
+#gBody{display:flex;flex-direction:column;gap:8px;line-height:1.5}
+#gBody ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:6px}
+#gBody .note{color:var(--muted);font-size:.9rem}
+.dots{display:flex;gap:6px;justify-content:center;padding:4px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.g-btns{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:.9rem;font-weight:600;z-index:15;white-space:nowrap}
+.install{display:flex;align-items:center;gap:12px}
+.install div{flex:1;min-width:0;font-size:.92rem}
+.install strong{display:block}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .switch strong{font:700 1.15rem var(--display);text-transform:capitalize}
@@ -155,6 +171,11 @@ textarea{min-height:80px}
       <strong class="monthName"></strong>
       <button class="nav" data-step="1" aria-label="Luna următoare">›</button>
     </div>
+    <div class="card install" id="install" hidden>
+      <span class="tile" data-ico="share"></span>
+      <div><strong>Pune aplicația pe telefon</strong>Ca să meargă și fără internet.</div>
+      <button class="ghost" type="button" id="installHow">Cum?</button>
+    </div>
     <div class="totals">
       <div class="hero"><div class="txt"><span>Rămas luna asta</span><b id="tLeft"></b><p id="perDay"></p></div><div id="ring"></div></div>
       <div class="card total stat"><span class="tile" style="--c:var(--in)" data-ico="up"></span><div><span>Am făcut</span><b id="tIn" class="in"></b></div></div>
@@ -222,6 +243,7 @@ textarea{min-height:80px}
   </section>
 
   <section class="view" id="v-set" hidden>
+    <button class="ghost" type="button" id="openGuide">Cum se folosește aplicația</button>
     <div>
       <h2>Cât vreau să pun deoparte pe lună</h2>
       <div class="card">
@@ -264,6 +286,12 @@ textarea{min-height:80px}
   </section>
 </main>
 
+<div class="sheet" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="sheet-card">
+  <div id="gIcon"></div><h2 class="g-title" id="gTitle"></h2><div id="gBody"></div><div class="dots" id="gDots"></div>
+  <div class="g-btns"><button class="ghost" type="button" id="gSkip">Închide</button><button class="primary" type="button" id="gNext">Înainte</button></div>
+</div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
 <nav class="tabs"><div>
   <button data-tab="home" aria-pressed="true"><span data-ico="home"></span>Acasă</button>
   <button data-tab="month" aria-pressed="false"><span data-ico="pie"></span>Luna</button>
@@ -303,6 +331,7 @@ const ICONS={
   up:['M12 19V5','M6 11l6-6 6 6'], down:['M12 5v14','M6 13l6 6 6-6'],
   pie:['M12 3v9h9a9 9 0 1 1-9-9z','M15 3.5A9 9 0 0 1 20.5 9H15z'], bars:['M5 20V10','M12 20V4','M19 20v-7'],
   sliders:['M4 7h10','M18 7h2','M4 17h2','M10 17h10',C(16,7,2),C(8,17,2)],
+  share:['M12 15V3','M8 7l4-4 4 4','M7 11H5v9h14v-9h-2'], shield:['M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z','M9 12l2 2 4-4'],
   pencil:['M4 20l1-4L16 5l3 3L8 19z'], trash:['M5 7h14','M9 7V4h6v3','M7 7l1 13h8l1-13'], check:['M5 12l5 5 9-10'], note:['M6 3h9l4 4v14H6z','M9 12h7','M9 16h7']
 };
 const CAT_ICONS=['cart','food','home','bolt','car','phone','repeat','shirt','health','star','glass','gift','lamp','gym','book','plane','coffee','game','paw','child','tag','dots'];
@@ -356,7 +385,7 @@ function entryRow(e){
   if(e.k==='out'&&e.n) what.append(el('small',null,cat(e.c).n));
   const acts=el('div','acts'), ed=el('button','iconbtn'); ed.type='button'; ed.append(ico('pencil')); ed.setAttribute('aria-label','Modifică'); ed.onclick=()=>startEdit(e);
   const del=el('button','iconbtn'); del.type='button'; del.append(ico('trash')); del.setAttribute('aria-label','Șterge');
-  twoTap(del,'trash',()=>{ S.items=S.items.filter(x=>x.id!==e.id); if(editing===e.id) stopEdit(); save(); render(); });
+  twoTap(del,'trash',()=>{ S.items=S.items.filter(x=>x.id!==e.id); if(editing===e.id) stopEdit(); save(); render(); toast('Șters'); });
   acts.append(ed,del);
   li.append(e.k==='in'?tile('wallet','var(--in)'):tile(cat(e.c).i,color(e.c)),what,el('span','amt '+e.k,(e.k==='in'?'+':'-')+lei(e.a)),acts); return li;
 }
@@ -408,7 +437,7 @@ function renderHome(){
   const chips=$('fixedChips'); chips.replaceChildren(); $('fixedBox').hidden=!S.fixed.length;
   for(const f of S.fixed){
     const paid=list.some(e=>e.fx===f.id), b=el('button','chip'+(paid?' done':'')); b.type='button'; b.disabled=paid; b.append(tile(paid?'check':cat(f.c).i,paid?'var(--muted)':color(f.c),true),f.n+' · '+lei(f.a,0));
-    b.onclick=()=>{ const d=isNow?iso(now):pre(ym.y,ym.m)+'-01'; S.items.push({id:Date.now(),k:'out',a:f.a,d,c:f.c,n:f.n,fx:f.id}); save(); render(); };
+    b.onclick=()=>{ const d=isNow?iso(now):pre(ym.y,ym.m)+'-01'; S.items.push({id:Date.now(),k:'out',a:f.a,d,c:f.c,n:f.n,fx:f.id}); save(); render(); toast('Adăugat'); };
     chips.append(b);
   }
   listInto($('recent'),list.slice(0,6),'Nimic notat în luna asta. Scrie suma mai sus și apasă „Adaugă”.');
@@ -523,6 +552,7 @@ $('add').addEventListener('submit',ev=>{
   const data={k:kind,a,d,c:kind==='out'?selCat:'',n:$('note').value.trim()};
   const old=editing&&S.items.find(x=>x.id===editing);
   if(old) Object.assign(old,data); else S.items.push({id:Date.now(),...data});
+  toast(old?'Modificat':'Adăugat');
   save(); stopEdit(); const [y,m]=d.split('-'); ym={y:+y,m:+m-1}; render();
 });
 $('goal').onchange=()=>{ const v=$('goal').value.trim(); S.goal=v?(parseLei(v)||S.goal):0; save(); render(); };
@@ -538,7 +568,34 @@ $('restore').onclick=()=>{ const m=$('backupMsg'); m.hidden=false; let v; try{ v
   S=v; save(); render(); m.textContent='Am pus datele înapoi: '+S.items.length+' rânduri.'; };
 
 for(const n of document.querySelectorAll('[data-ico]')) n.prepend(ico(n.dataset.ico));
+
+// ---- first-run guide, install hint, toast ----
+const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches, SEEN='buget-ghid-vazut';
+const GUIDE=[
+  {i:'wallet',t:'Bine ai venit',p:['Aici notezi ce bani îți intră și pe ce îi dai. Aplicația îți arată pe loc cât ți-a rămas luna asta și pe ce s-au dus cei mai mulți bani.','Durează un minut să vezi cum merge.']},
+  {id:'install',i:'share',t:'Pune aplicația pe telefon',ol:['Deschide pagina asta în Safari.','Apasă butonul Partajare din bara de jos (pătratul cu săgeata în sus).','Derulează și alege „Adaugă la ecranul principal”, apoi „Adaugă”.','Închide Safari și deschide aplicația din iconița „Buget” de pe ecran.'],n:'Fă asta înainte să începi să notezi: aplicația de pe ecranul principal își ține datele separat de Safari. După instalare merge și fără internet.'},
+  {i:'cart',t:'Notează banii',ol:['Alege „Am dat bani” sau „Am primit bani”.','Scrie suma și atinge categoria.','Apasă „Adaugă”.'],n:'Salariul îl treci la „Am primit bani”. Poți nota zilnic sau o dată pe săptămână, schimbând data. Cu creionul modifici un rând, cu coșul îl ștergi.'},
+  {i:'pie',t:'Vezi pe ce se duc',p:['„Luna” îți arată cheltuielile pe categorii și pe săptămâni și cum stai față de luna trecută.','„Anul” îți arată toate lunile una lângă alta și cât cheltuiești în medie.','Cu săgețile de sus te muți la altă lună sau la alt an.']},
+  {i:'sliders',t:'Fă-o a ta',p:['În „Setări” redenumești, ștergi sau adaugi categorii și le alegi iconița (atinge iconița).','Pune o limită pe lună la o categorie și vezi când te apropii de ea.','Treci cheltuielile fixe (chirie, rate, abonamente) ca să le bifezi dintr-o atingere și scrie cât vrei să pui deoparte pe lună.']},
+  {i:'shield',t:'Păstrează-ți datele',p:['Tot ce notezi rămâne doar pe telefonul tău. Nu se trimite nicăieri.','Din când în când intră în „Setări” → „Copie de siguranță” → „Copiază datele” și lipește textul într-un loc sigur (de exemplu într-o notiță). Dacă schimbi telefonul, îl lipești înapoi și ai totul.'],n:'Ghidul ăsta îl găsești oricând în „Setări”.'}
+].filter(g=>!(g.id==='install'&&STANDALONE));
+let gi=0;
+function showGuide(n){ gi=n; const g=GUIDE[gi], body=$('gBody'); $('gIcon').replaceChildren(tile(g.i,'var(--accent)')); $('gTitle').textContent=g.t; body.replaceChildren();
+  for(const t of g.p||[]) body.append(el('p',null,t));
+  if(g.ol){ const ol=el('ol'); for(const t of g.ol) ol.append(el('li',null,t)); body.append(ol); }
+  if(g.n) body.append(el('p','note',g.n));
+  const d=$('gDots'); d.replaceChildren(); GUIDE.forEach((_,k)=>d.append(el('i',k===gi?'on':'')));
+  $('gNext').textContent=gi===GUIDE.length-1?'Gata':'Înainte'; $('guide').hidden=false; $('gNext').focus(); }
+function closeGuide(){ $('guide').hidden=true; try{ localStorage.setItem(SEEN,'1'); }catch(e){} }
+$('gNext').onclick=()=>{ if(gi<GUIDE.length-1) showGuide(gi+1); else closeGuide(); };
+$('gSkip').onclick=closeGuide;
+$('openGuide').onclick=()=>showGuide(0);
+$('installHow').onclick=()=>showGuide(Math.max(0,GUIDE.findIndex(g=>g.id==='install')));
+$('install').hidden=STANDALONE;
+let toastT; function toast(t){ const n=$('toast'); n.textContent=t; n.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{ n.hidden=true; },1600); }
+let seen=false; try{ seen=!!localStorage.getItem(SEEN); }catch(e){}
 load(); $('date').value=iso(now); setKind('out'); render();
+if(!seen) showGuide(0);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 </script>
